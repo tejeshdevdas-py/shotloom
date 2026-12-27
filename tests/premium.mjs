@@ -5,6 +5,7 @@ import { buffer } from 'node:stream/consumers'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
+import { configuredEditor } from '../billing/server.mjs'
 
 const release = new URL('../dist/Shotloom.html', import.meta.url).href
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -245,6 +246,24 @@ async function canceledActivation(browser, html, token) {
   await page.close()
 }
 
+async function salesEdition(browser, html, manual, untrusted) {
+  const sales = fixture()
+  const site = 'https://store.example.test'
+  const hosted = configuredEditor(html, site, 'live', sales.publicKey)
+  for (const token of [sales.token, manual]) {
+    const { page } = await open(browser, hosted)
+    await page.locator('#premium').click()
+    assert.equal(await page.locator('#buy-premium').getAttribute('href'), site + '/buy')
+    await reject(page, untrusted)
+    await page.locator('#license-key').fill(token)
+    await page.locator('#activate-license').click()
+    await ready(page, true)
+    await page.reload()
+    await ready(page, true)
+    await page.close()
+  }
+}
+
 const browser = await chromium.launch({
   headless: true,
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
@@ -254,6 +273,7 @@ try {
   const untrusted = fixture().token
   await freeRelease(browser, untrusted)
   const html = await testBuild(trusted.publicKey)
+  await salesEdition(browser, html, trusted.token, untrusted)
   await activated(browser, html, trusted.token, untrusted)
   await canceledActivation(browser,html,trusted.token)
   await sessionOnly(browser, html, trusted.token)

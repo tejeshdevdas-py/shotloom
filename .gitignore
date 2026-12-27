@@ -13,3 +13,10 @@ Thumbs.db
 *.shotloom-license
 Shotloom-Private/
 Shotloom-Issuer.html
+*.sqlite*
+*.db*
+/billing/data/
+*.secret
+*.pk8
+*.p8
+*.der

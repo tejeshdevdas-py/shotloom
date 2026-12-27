@@ -1,0 +1,138 @@
+:root {
+  color-scheme:light dark;
+  font:500 14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  --page:#f7f8fa;
+  --dot:#dedfe4;
+  --paper:#fff;
+  --ink:#202127;
+  --muted:#62646e;
+  --line:#e4e5e9;
+  --soft:#f7f7f9;
+  --hover:#efeff2;
+  --orange:#e94718;
+  --accent:#b03713;
+  --pale:#ffede6;
+  --error:#af281d;
+  --green:#13744c;
+  --mint:#e7f7ee;
+  --shadow:0 2px 6px #16192706,0 16px 38px -12px #24263916;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --page:#16171c;
+    --dot:#34353d;
+    --paper:#202126;
+    --ink:#f2f2f5;
+    --muted:#b7bac5;
+    --line:#393a42;
+    --soft:#292a31;
+    --hover:#34353c;
+    --accent:#ffa382;
+    --pale:#503326;
+    --error:#ff9a93;
+    --green:#85dfaf;
+    --mint:#1c3e32;
+    --shadow:0 16px 38px -12px #0005;
+  }
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  min-height:100vh; min-height:100dvh; margin:0; color:var(--ink); letter-spacing:-.012em;
+  background:radial-gradient(circle,var(--dot) .8px,transparent 1px) center/18px 18px,var(--page);
+  display:grid; place-items:center; padding:32px 16px;
+}
+main { width:min(100%,570px); min-width:0 }
+header,.brand,.price-line,.benefits li,.actions,button,a,footer { display:flex; align-items:center }
+header { justify-content:space-between; margin:0 4px 18px; gap:10px }
+.brand { gap:9px; font-size:21px; font-weight:710; letter-spacing:-1px }
+svg { flex:none }
+.icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round }
+#mode { font-size:12px; font-weight:650; color:var(--accent); background:var(--pale); padding:4px 10px; border-radius:7px }
+article {
+  background:var(--paper); border:1px solid var(--line); border-radius:20px;
+  box-shadow:var(--shadow); overflow:hidden; overflow-wrap:anywhere;
+}
+#landscape { display:block; width:100%; height:clamp(88px,15vh,128px) }
+#notice { color:var(--accent); background:var(--pale); padding:11px 30px; font-size:13px; font-weight:550 }
+section { padding:27px 30px 29px }
+h1,h2,p,ul,ol { margin:0 }
+h1 { font-size:28px; font-weight:690; letter-spacing:-.045em; line-height:1.23; margin-bottom:8px; outline:none }
+h2 { font-size:15px; font-weight:650; letter-spacing:-.02em }
+p { color:var(--muted); font-weight:450; line-height:1.55 }
+.price-line { gap:12px; flex-wrap:wrap; margin-top:22px; align-items:baseline }
+#price { font-size:35px; letter-spacing:-.05em; font-weight:680; line-height:1.15; font-variant-numeric:tabular-nums }
+.price-line span { color:var(--muted); font-size:13px }
+.benefits {
+  display:grid; gap:12px; list-style:none; margin:21px 0 25px; padding:20px 0 0;
+  border-top:1px solid var(--line); font-weight:480;
+}
+.benefits li { align-items:flex-start; gap:10px }
+.benefits .icon { color:var(--orange); margin-top:2px; stroke-width:2.25 }
+button,a {
+  font:inherit; font-size:14px; letter-spacing:-.01em; font-weight:620; text-decoration:none;
+  color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:11px;
+  justify-content:center; gap:9px; cursor:pointer; padding:11px 16px; min-height:46px;
+  text-align:center; box-shadow:0 1px 2px #14172a08; touch-action:manipulation;
+  transition:transform 130ms,background-color 130ms;
+}
+.primary { background:#d34114; color:white; border-color:#c93c10; box-shadow:inset 0 1px #fff3,0 1px 3px #8a230e18 }
+button:disabled { opacity:.72; cursor:progress }
+button:focus-visible,a:focus-visible,textarea:focus-visible { outline:2px solid var(--orange); outline-offset:3px }
+#buy { width:100%; min-height:49px; font-size:15px; padding-inline:18px }
+#buy span { flex:1 }
+.caption { text-align:center; font-size:12.5px; line-height:1.55 }
+#provider { margin-top:14px }
+#checkout-error { color:var(--error); margin:12px 0 0; font-size:13px }
+#copy-status { margin-top:13px; font-size:13px }
+#checkout-error:empty,#copy-status:empty { display:none }
+#editor-download { margin-top:16px; font-size:13px }
+.actions { gap:10px; flex-wrap:wrap }
+.actions>* { flex:1 1 152px }
+footer {
+  align-items:flex-start; justify-content:center; padding:16px 25px; font-size:12.5px; gap:8px;
+  background:var(--soft); color:var(--muted); border-top:1px solid var(--line); font-weight:480;
+}
+footer .icon { width:16px; height:16px; margin-top:1px }
+.symbol { display:grid; place-items:center; width:45px; height:45px; border-radius:13px; color:var(--accent); background:var(--pale); margin-bottom:18px }
+.symbol .icon { width:24px; height:24px }
+.symbol.success { color:var(--green); background:var(--mint) }
+#message .actions:not(:has(> :not([hidden]))) { display:none }
+#message .actions { margin-top:24px }
+label { display:block; font-size:13px; font-weight:630; margin-top:23px }
+textarea {
+  width:100%; min-height:96px; margin:8px 0 12px; padding:14px 15px; resize:vertical; display:block;
+  background:var(--soft); color:var(--ink); border:1px solid var(--line); border-radius:11px;
+  font:500 13px/1.65 ui-monospace,"SFMono-Regular",Consolas,monospace; overflow-wrap:anywhere; word-break:break-all;
+}
+.steps { border-top:1px solid var(--line); margin-top:25px; padding-top:21px }
+.steps ol { padding-left:20px; font-size:13.5px; font-weight:450; color:var(--muted) }
+.steps li { padding-left:3px; margin-top:8px }
+.steps li::marker { font-weight:650; color:var(--accent) }
+.steps strong { color:var(--ink); font-weight:600 }
+@media (hover:hover) {
+  button:enabled:hover,a:hover { background:var(--hover) }
+  button.primary:enabled:hover,a.primary:hover { background:#c93c10 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  button:enabled:active,a:active { transform:scale(.98) }
+  #progress { animation:rotate 1s linear infinite }
+}
+@keyframes rotate { to { transform:rotate(360deg) } }
+@media (max-width:510px) {
+  body { padding:22px 12px }
+  header { margin-bottom:14px }
+  section { padding:22px 18px }
+  #notice { padding:12px 18px }
+  h1 { font-size:25px }
+  #price { font-size:31px }
+  .price-line { gap:6px 12px; margin-top:17px }
+  .benefits { margin:17px 0 22px; padding-top:18px; font-size:13.5px }
+  .actions>* { padding-inline:8px; font-size:13px; flex-basis:135px }
+  textarea { min-height:134px; padding:12px }
+  footer { padding:15px 18px }
+}
+@media (max-width:350px) {
+  .actions>* { flex-basis:100% }
+  textarea { min-height:160px }
+}

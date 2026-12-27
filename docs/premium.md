@@ -1,6 +1,6 @@
 # Issuing Shotloom Premium licenses
 
-Starting with Shotloom 1.3.0, the official build requires Premium for 2×, 3× and custom-size image exports. The editor works offline. There is no account service, payment processor, activation server or remote revocation.
+Starting with Shotloom 1.3.0, the official build requires Premium for 2×, 3× and custom-size image exports. The editor works offline. Version 1.4 adds an optional [checkout service](checkout.md) with a separate sales key. Activation stays offline. The live checkout edition also accepts existing manual keys. Demo and test editions accept only their own test credentials.
 
 The official editor accepts licenses signed by its publisher. Setting up an independent publisher creates keys for your own builds only.
 

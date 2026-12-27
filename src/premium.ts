@@ -8,11 +8,35 @@ export interface PremiumAccess {
   onChange(listener: () => void): void
 }
 
-const storageKey = 'shotloom.premium.v1'
+function storeSettings() {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="shotloom-store"]')
+  if (!meta?.content || !meta.dataset.key || !/^[\w-]{43}$/.test(meta.dataset.key)) return
+  const mode = meta.dataset.mode
+  if (mode !== 'demo' && mode !== 'test' && mode !== 'live') return
+  try {
+    const url = new URL(meta.content)
+    if (url.protocol !== 'https:' && !(mode === 'demo' && url.protocol === 'http:' && url.hostname === '127.0.0.1')) return
+    if (url.username || url.password || url.pathname !== '/buy' || url.search || url.hash) return
+    return { url: url.href, key: meta.dataset.key, mode }
+  } catch { return }
+}
 const unsupported = 'License verification is unavailable. Try a recent version of Chrome or Edge.'
 const invalid = 'This key is invalid for this edition of Shotloom. Check the full key and try again.'
 
 export function connectPremium(): PremiumAccess {
+  const store = storeSettings()
+  const trial = store && store.mode !== 'live'
+  const storageKey = trial ? 'shotloom.test.' + store.key : 'shotloom.premium.v1'
+  const buy = $('buy-premium') as HTMLAnchorElement
+  if (store) {
+    buy.href = store.url
+    buy.hidden = false
+    if (trial) buy.firstChild!.textContent = store.mode === 'demo' ? 'Try demo checkout ' : 'Open test checkout '
+  }
+  async function accepts(token: string) {
+    if (store && await verifyLicense(token, store.key)) return true
+    return !trial && verifyLicense(token, issuer.publicKey)
+  }
   const trigger = button('premium'), box = dialog('premium-dialog')
   const field = input('license-key'), file = input('license-file')
   const activate = button('activate-license'), choose = button('choose-license')
@@ -65,7 +89,7 @@ export function connectPremium(): PremiumAccess {
     message()
     render()
     box.showModal()
-    if (!active) field.focus()
+    if (!active) (store ? buy : field).focus()
   }
   trigger.onclick = show
 
@@ -78,7 +102,7 @@ export function connectPremium(): PremiumAccess {
     busy(false)
     if (!token && !active) return
     let valid = false
-    try { valid = !!token && token.length <= 512 && await verifyLicense(token, issuer.publicKey) }
+    try { valid = !!token && token.length <= 512 && await accepts(token) }
     catch { /* The free editor stays available when Web Crypto is unavailable. */ }
     if (request !== revision) return
     if (valid) field.value = ''
@@ -99,7 +123,7 @@ export function connectPremium(): PremiumAccess {
       const token = (typeof source === 'string' ? source : await source.text()).trim()
       if (!current()) return
       if (!token) return message('Paste a license key or open a license file.')
-      const verified = token.length <= 512 && await verifyLicense(token, issuer.publicKey)
+      const verified = token.length <= 512 && await accepts(token)
       if (!current()) return
       if (!verified) return message(invalid)
       let saved = false

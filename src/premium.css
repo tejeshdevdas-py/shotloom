@@ -23,6 +23,15 @@ header #premium:enabled:hover { background:transparent }
 .plan-icon svg { width:24px; height:24px }
 #premium-heading { font-size:21px; line-height:1.24; margin-bottom:8px }
 #premium-details { margin-bottom:20px; font-weight:450 }
+#buy-premium:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  grid-column:1/-1; margin:0 0 18px; padding:12px; text-decoration:none;
+  font-size:14px; font-weight:650; color:#fff; background:#28282e; border-radius:11px;
+}
+#buy-premium span { font-size:17px; line-height:1 }
+.dark #buy-premium { background:#ffe2ae; color:#442913 }
+#buy-premium:hover { filter:brightness(1.16) }
+#buy-premium:focus-visible { outline:3px solid #ee7439; outline-offset:3px }
 #premium-dialog .field { font-weight:600; color:inherit; margin-bottom:14px }
 #license-key { font-weight:450; padding:11px 12px; text-overflow:ellipsis }
 #license-key[aria-invalid=true] { border-color:#c03d25 }

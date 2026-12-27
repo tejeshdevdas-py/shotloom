@@ -1,0 +1,14 @@
+# Copy settings to the deployment secret manager. Keep secrets outside the repository.
+SHOTLOOM_MODE=test
+PUBLIC_ORIGIN=https://shop.example.com
+BIND_ADDRESS=127.0.0.1
+PORT=8080
+ORDER_DB=/data/orders.sqlite
+CHECKOUT_KEY_FILE=/run/secrets/shotloom-test.key
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_PRICE_ID=
+# Set only for the separately configured live deployment.
+# ALLOW_LIVE_CHARGES=YES
+# RESEND_API_KEY=
+# LICENSE_FROM=Shotloom <licenses@example.com>

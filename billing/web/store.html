@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Shotloom Premium</title>
+  <link rel="stylesheet" href="/store.css">
+  <script src="/store.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+          <defs><linearGradient id="orange" x2=".95" y2="1"><stop stop-color="#ff8546"/><stop offset="1" stop-color="#f33d17"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#orange)"/>
+          <path d="M6.5 18.3 16.8 8a3.4 3.4 0 0 1 2.4-1h10.3L19.2 17.3a3.4 3.4 0 0 1-2.4 1Zm0 10.7 10.3-10.3a3.4 3.4 0 0 1 2.4-1h10.3L19.2 28a3.4 3.4 0 0 1-2.4 1Z" fill="#fff"/>
+        </svg>
+        Shotloom
+      </div>
+      <span id="mode" hidden></span>
+    </header>
+    <article>
+      <svg id="landscape" viewBox="0 0 620 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" hidden>
+        <defs>
+          <linearGradient id="sky" x2=".84" y2="1">
+            <stop stop-color="#ee9275"/><stop offset=".45" stop-color="#ffc190"/><stop offset="1" stop-color="#ffe4a3"/>
+          </linearGradient>
+          <linearGradient id="ridge" x2=".92" y2=".38">
+            <stop stop-color="#ed6247"/><stop offset="1" stop-color="#ffac69"/>
+          </linearGradient>
+          <linearGradient id="near" x2="1" y2=".6">
+            <stop stop-color="#e34a32"/><stop offset=".58" stop-color="#fc7443"/><stop offset="1" stop-color="#ff9352"/>
+          </linearGradient>
+          <linearGradient id="front" x2=".4" y2="1">
+            <stop stop-color="#e14533"/><stop offset="1" stop-color="#c53931"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H620V130H0Z"/>
+        <circle cx="417" cy="63" r="37" fill="#fff2c3"/>
+        <path fill="#fca672" d="M0 100 84 54 135 75 225 31 246 43 257 39 333 82 377 61 414 77 468 48 510 69 571 44 620 66V130H0Z"/>
+        <path fill="url(#ridge)" d="M0 49 39 28 126 80 170 57 204 76 252 63 326 95 352 86 413 102 462 84 549 32 620 59V130H0Z"/>
+        <path fill="url(#near)" d="M0 72Q44 68 90 90T203 99Q263 84 342 113T487 95L620 48V130H0Z"/>
+        <path fill="url(#front)" d="M0 82Q59 88 93 105T212 117Q268 105 345 130H0ZM372 130Q490 109 542 86T620 69V130Z"/>
+      </svg>
+      <div id="notice" hidden></div>
+      <section id="offer" aria-labelledby="offer-title" hidden>
+        <h1 id="offer-title" tabindex="-1">Shotloom Premium</h1>
+        <p>Export screenshots at the exact size you need.</p>
+        <div class="price-line"><strong id="price"></strong><span>One-time payment</span></div>
+        <ul class="benefits">
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 9.5 17 20 6.5"/></svg>Export PNG, JPEG and WebP at 2× and 3×.</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 9.5 17 20 6.5"/></svg>Set a custom width or height, or pick a long-edge preset.</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 9.5 17 20 6.5"/></svg>Activate offline with a license that never expires.</li>
+        </ul>
+        <button type="button" class="primary" id="buy" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+          <span id="buy-label">Continue to checkout</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <p id="checkout-error" role="alert"></p>
+        <p id="provider" class="caption"></p>
+        <p id="delivery" class="caption"></p>
+      </section>
+      <section id="receipt" aria-labelledby="receipt-title" hidden>
+        <div class="symbol success">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+        </div>
+        <h1 id="receipt-title" tabindex="-1">Your license is ready</h1>
+        <p id="email-status"></p>
+        <label for="license">Shotloom Premium license</label>
+        <textarea id="license" rows="3" readonly autocomplete="off" spellcheck="false" autocapitalize="off" translate="no"></textarea>
+        <div class="actions">
+          <button type="button" class="primary" id="copy">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+            Copy license
+          </button>
+          <button type="button" id="download">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            Download file
+          </button>
+        </div>
+        <p id="copy-status" role="status"></p>
+        <div class="steps">
+          <h2>Activate Premium</h2>
+          <ol>
+            <li id="open-editor">Open Shotloom and choose <strong>Unlock Premium</strong>.</li>
+            <li>Paste your key and choose <strong>Activate Premium</strong>, or choose <strong>Open license file</strong> and select your download.</li>
+          </ol>
+          <a id="editor-download" href="/Shotloom.html" download="Shotloom.html" hidden>Download the matching editor</a>
+        </div>
+      </section>
+      <section id="message" aria-labelledby="message-title">
+        <div class="symbol" aria-hidden="true">
+          <svg class="icon" id="progress" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9"/></svg>
+          <svg class="icon" id="info" viewBox="0 0 24 24" hidden><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+        </div>
+        <h1 id="message-title" tabindex="-1">Shotloom Premium</h1>
+        <p id="status" role="status">Loading…</p>
+        <noscript>Enable JavaScript to check your order or start checkout.</noscript>
+        <div class="actions">
+          <button type="button" id="retry" class="primary" hidden>Try again</button>
+          <a id="check-order" class="primary" hidden>Check order status</a>
+          <a id="back-to-buy" href="/buy" hidden>Back to Premium</a>
+        </div>
+      </section>
+      <footer>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C9 5 6 6 4 6v6c0 4 3.5 7.5 8 9 4.5-1.5 8-5 8-9V6c-2 0-5-1-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        Your screenshots and project files stay on your device.
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

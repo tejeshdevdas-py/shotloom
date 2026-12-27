@@ -6,7 +6,7 @@ Frame, annotate, and redact screenshots in a single offline HTML file.
 
 ![Shotloom showing the Dolomites sample with a browser frame and an apricot background](docs/editor.png)
 
-**New in 1.3** · Signed, offline licenses unlock Premium exports. The editor, layers, history, saved styles, project files and clipboard remain free.
+**New in 1.4** · The optional [checkout server](docs/checkout.md) sells a perpetual Premium license for a one-time US$19 through Stripe. After payment, buyers can copy the key or download a license file. The editor, layers, history, saved styles, project files and clipboard remain free.
 
 ## Export sizes
 
@@ -19,7 +19,11 @@ Frame, annotate, and redact screenshots in a single offline HTML file.
 
 Click **Unlock Premium** in the header or select a Premium size in Export. Paste a key from the publisher or choose **Open license file** and select a `.shotloom-license` file. Your selected dimensions stay in place during activation. Open the crown button to check status or remove the saved key from this browser.
 
-The editor verifies the signed key offline. Licenses have no expiry or device limit. They can be shared and cannot be remotely revoked. The lock applies to this build. The MIT license still permits people to modify their own copies, and earlier versions remain available. There is no checkout or billing service. See the [publisher guide](docs/premium.md) to issue keys.
+The editor verifies the signed key offline. Licenses have no expiry or device limit. They can be shared and cannot be remotely revoked. The lock applies to this build. The MIT license still permits people to modify their own copies, and earlier versions remain available. See the [publisher guide](docs/premium.md) to issue keys manually.
+
+## Try a purchase locally
+
+From the source folder with Node.js 24 or newer, run `npm ci --ignore-scripts` and `npm run billing:demo`. Open [the demo editor](http://127.0.0.1:4174/), select **Unlock Premium**, then **Try demo checkout**. Simulate success and use the key in that same editor. Demo keys stop working when the server restarts. No Stripe account, email, or card is needed. See [Stripe setup and deployment](docs/checkout.md) for a separate, persistent checkout.
 
 ## Make your first image
 
@@ -55,7 +59,7 @@ Choose **Save project** to download a private `.shotloom` file. Use **Open** or 
 
 ## Privacy and limits
 
-- All editing runs in your browser. The app embeds its assets and makes no network requests. **Save a project or export an image before closing or reloading.**
+- All editing runs in your browser. The app embeds its assets. In a checkout-enabled build, **Buy Premium** opens a separate page. No screenshot or project data goes to checkout. **Save a project or export an image before closing or reloading.**
 - Your theme, activated license and any styles you explicitly save are kept in browser storage when available. Saved settings exclude screenshots, photo backgrounds, annotations, filenames and address text. If storage is unavailable, activation and settings last only for this tab. The browser may keep separate storage for different local file paths. Keep a copy of your license.
 - Use **Redact** for private content. Cover the full area, including a margin around text. The export pipeline removes cropped pixels and paints opaque redactions at source resolution before resizing and casting shadows. Highlight is translucent. Check the exported image and file name before sharing.
 - Open PNG, JPEG, WebP, GIF, AVIF, or BMP files supported by your browser. Animated images become stills. JPEG exports have a white matte. WebP encoding and clipboard access depend on browser support and permissions.
