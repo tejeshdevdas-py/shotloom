@@ -1,0 +1,62 @@
+header #premium { position:relative; gap:9px; background:transparent }
+header #premium:enabled:hover { background:transparent }
+#premium .plan-badge {
+  display:inline-flex; align-items:center; gap:5px; border-radius:8px;
+  padding:4px 8px; font-size:12px; font-weight:620; color:#97390f;
+  letter-spacing:-.02em; background:#fff1e0; box-shadow:inset 0 0 0 1px #e97c3029;
+}
+#premium .plan-badge svg { width:14px; height:14px; stroke-width:2 }
+#premium:hover .plan-badge { box-shadow:inset 0 0 0 1px #ee7b3b90 }
+.dark #premium .plan-badge { color:#ffbd8b; background:#402c22 }
+#premium[data-active=true] .plan-badge { background:#25262b; color:#ffe2ae }
+.dark #premium[data-active=true] .plan-badge { background:#ffe2ae; color:#442913 }
+#premium[data-active=true] .plan-badge svg { fill:currentColor }
+#premium-dialog { width:min(392px,94vw); padding:25px; background:linear-gradient(157deg,#fff1df,transparent 35%),white }
+.dark #premium-dialog { background:linear-gradient(157deg,#3b2b21,transparent 38%),#202126 }
+#premium-dialog .plan-top { margin-bottom:18px }
+.plan-top button { align-self:start; width:31px; height:31px; margin:-5px -5px 0 0; color:var(--muted) }
+.plan-icon {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:13px;
+  background:linear-gradient(140deg,#ff9944,#f44519); color:white;
+  box-shadow:inset 0 1px 0 #ffffff60,0 4px 12px -4px #f4512470;
+}
+.plan-icon svg { width:24px; height:24px }
+#premium-heading { font-size:21px; line-height:1.24; margin-bottom:8px }
+#premium-details { margin-bottom:20px; font-weight:450 }
+#premium-dialog .field { font-weight:600; color:inherit; margin-bottom:14px }
+#license-key { font-weight:450; padding:11px 12px; text-overflow:ellipsis }
+#license-key[aria-invalid=true] { border-color:#c03d25 }
+#license-error { margin:-4px 0 14px; color:#ad2c19; font-size:12px }
+.dark #license-error { color:#ffae97 }
+#choose-license { margin-top:9px; width:100%; height:40px }
+#premium-dialog .plan-note { margin:15px auto 0; text-align:center; font-size:12px; font-weight:450; max-width:34ch }
+.plan-status {
+  display:flex; gap:8px; align-items:center; font-size:13px; padding:12px; border-radius:10px;
+  background:#e9f8ef; color:#14643c; margin-bottom:20px;
+}
+.dark .plan-status { background:#193d32; color:#8ee5ba }
+#remove-license { width:100%; height:36px; margin-top:9px; color:var(--muted); font-size:12px }
+@media(max-width:1110px) {
+  header #save-project span { display:none }
+}
+@media(max-width:760px), (max-width:1024px) and (orientation:portrait), (max-height:520px) {
+  #premium .plan-badge { position:absolute; bottom:-2px; left:17px; width:17px; height:17px; padding:2px; border-radius:6px; justify-content:center }
+  #premium .plan-badge svg { width:12px; height:12px }
+  #premium .plan-badge span { display:none }
+  header #premium { margin-right:4px }
+}
+@media(max-width:365px), (max-height:550px) {
+  #premium-dialog { padding:18px }
+  #premium-dialog .plan-top { margin-bottom:12px }
+  #premium-heading { font-size:19px }
+  #premium-details { margin-bottom:14px }
+}
+@media(max-height:440px) and (orientation:landscape) {
+  #premium-dialog { width:min(520px,94vw) }
+  #premium-dialog .plan-top { float:right; margin:0 0 6px 12px }
+  .plan-icon { display:none }
+  #license-entry { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  #license-entry :is(.field,p) { grid-column:1/-1; margin:0 0 5px }
+  #license-entry button { margin:0; height:42px }
+  #license-entry .plan-note { max-width:none; margin:5px 0 }
+}

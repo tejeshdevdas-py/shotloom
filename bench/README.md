@@ -21,11 +21,10 @@ The timer starts when the script clicks Export and stops when the browser receiv
 
 Solid padding with no shadow or rounding isolates the encoder from small variations in browser rendering. In a separate spot check of the bundled gradient example, up to 13 of 8,530,704 channel values differed by one level between pages, including variation across runs of the same version. The repeat benchmark requires exact matches.
 
-Run this comparison from the repository root with Chrome and the development dependencies installed. Supply a local copy of [Shotloom 1.1.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.1.0/Shotloom.html).
+Run this comparison from the repository root with Chrome and the development dependencies installed. Supply local copies of [Shotloom 1.1.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.1.0/Shotloom.html) and [Shotloom 1.2.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.2.0/Shotloom.html).
 
 ```sh
-npm run build
-node bench/repeat-exports.mjs /path/to/Shotloom-1.1.0.html
+node bench/repeat-exports.mjs /path/to/Shotloom-1.1.0.html /path/to/Shotloom-1.2.0.html
 ```
 
 ## Preview and startup in 1.1

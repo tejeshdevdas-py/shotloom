@@ -12,13 +12,13 @@
 </head>
 <body>
   <header>
-    <div class="brand">
+    <button class="brand" id="premium" aria-label="Unlock Shotloom Premium" data-tip="Unlock Shotloom Premium" data-active="false" aria-haspopup="dialog">
       <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
         <defs><linearGradient id="orange" x2=".95" y2="1"><stop stop-color="#ff8546"/><stop offset="1" stop-color="#f33d17"/></linearGradient></defs>
         <rect width="36" height="36" rx="10" fill="url(#orange)"/>
         <path d="M6.5 18.3 16.8 8a3.4 3.4 0 0 1 2.4-1h10.3L19.2 17.3a3.4 3.4 0 0 1-2.4 1Zm0 10.7 10.3-10.3a3.4 3.4 0 0 1 2.4-1h10.3L19.2 28a3.4 3.4 0 0 1-2.4 1Z" fill="#fff"/>
-      </svg><span>Shotloom</span>
-    </div>
+      </svg><span>Shotloom</span><span class="plan-badge"><i data-i="crown"></i><span id="plan-label">Unlock Premium</span></span>
+    </button>
     <div class="divider"></div>
     <label class="filename"><input id="title" value="Dolomites" aria-label="File name" maxlength="80" spellcheck="false"><i data-i="pencil"></i></label>
     <div class="spacer"></div>
@@ -160,7 +160,32 @@
       <input type="range" id="quality" min="1" max="100" value="95" aria-label="Quality">
     </label>
     <div class="row export-summary"><p id="export-size"></p><output id="file-size" aria-live="polite"></output></div>
+    <button type="button" class="btn primary" id="unlock-export" hidden><i data-i="private"></i><span>Unlock Premium</span></button>
     <button id="download" class="btn primary"><i data-i="download"></i><span id="download-label">Download</span></button>
+  </dialog>
+  <dialog id="premium-dialog" aria-labelledby="premium-heading" aria-describedby="premium-details">
+    <div class="plan-top row">
+      <span class="plan-icon"><i data-i="crown"></i></span>
+      <button data-close aria-label="Close Premium"><i data-i="x"></i></button>
+    </div>
+    <h2 id="premium-heading">Unlock Shotloom Premium</h2>
+    <p id="premium-details">Export at 2× or 3×, or set an exact width or height. Your key works offline.</p>
+    <div id="license-entry">
+      <label class="field" for="license-key">License key
+        <input type="text" id="license-key" placeholder="SLP1.…" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="license-error">
+      </label>
+      <p role="alert" id="license-error" hidden></p>
+      <button id="activate-license" class="btn primary"><i data-i="private"></i><span>Activate Premium</span></button>
+      <input type="file" id="license-file" accept=".shotloom-license,text/plain" hidden>
+      <button id="choose-license" class="btn"><i data-i="folder"></i>Open license file</button>
+      <p class="plan-note">Use a key from the publisher. Standard 0.5× and 1× exports are free.</p>
+    </div>
+    <div id="license-manage" hidden>
+      <div class="plan-status"><i data-i="check"></i><span id="license-status"></span></div>
+      <button data-close class="btn primary">Done</button>
+      <button id="remove-license">Remove key from this browser</button>
+      <p class="plan-note">Keep a copy of your key to reactivate Premium later.</p>
+    </div>
   </dialog>
   <dialog id="style-dialog" aria-labelledby="style-heading">
     <div class="row heading"><h2 id="style-heading">Save style</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>

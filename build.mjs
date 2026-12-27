@@ -3,6 +3,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 
 async function bundle() {
+  // Only a raw public verification key belongs in the distributable HTML.
+  const issuer = JSON.parse(await readFile('src/issuer.json', 'utf8'))
+  if (Object.keys(issuer).length !== 1 || typeof issuer.publicKey !== 'string' ||
+      !/^[\w-]{43}$/.test(issuer.publicKey) || Buffer.from(issuer.publicKey,'base64url').toString('base64url') !== issuer.publicKey) {
+    throw new Error('src/issuer.json must contain only the 32-byte publicKey in base64url form.')
+  }
   const options = { bundle: true, minify: true, write: false, target: 'es2022' }
   const [js, css, html, ...licenses] = await Promise.all([
     build({ ...options, entryPoints: ['src/main.ts'], loader: { '.webp': 'dataurl' } }),

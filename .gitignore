@@ -8,3 +8,8 @@ Thumbs.db
 /asset-sweep.json
 /shadow-results.json
 *.shotloom
+*.key
+*.pem
+*.shotloom-license
+Shotloom-Private/
+Shotloom-Issuer.html

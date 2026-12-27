@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9eufp5oeCzhfTfX0bdoe41hvP9KFTGANKAQb6GBgAlU='; style-src 'sha256-fBG7tDTwsUvU9j4jhCxF/M2Vpbng+dzVK0j7hPVIS+A='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="shotloom-issuer-public" content="__SHOTLOOM_ISSUER_PUBLIC__">
+  <title>License issuer · Shotloom</title>
+  <style>
+    :root {
+      font: 500 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+      --ink: #202127;
+      --muted: #656771;
+      --page: #f7f8fa;
+      --dot: #dddee3;
+      --border: #e1e2e7;
+      --paper: #fff;
+      --soft: #f6f7f9;
+      --hover: #eeeef2;
+      --orange: #e94818;
+      --pale: #ffede6;
+      --accent: #b43710;
+      --verified: #13744c;
+      --ok: #e6f6ed;
+      --error: #b3281c;
+      --shadow: 0 2px 6px #16192706, 0 16px 38px -12px #24263916;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #f2f2f5;
+        --muted: #b7bac5;
+        --page: #16171c;
+        --dot: #34353d;
+        --border: #3a3b43;
+        --paper: #202126;
+        --soft: #292a31;
+        --hover: #34353c;
+        --pale: #503326;
+        --accent: #ffa382;
+        --verified: #80dfac;
+        --ok: #1c3e32;
+        --error: #ff9a93;
+        --shadow: 0 16px 38px -12px #0005;
+      }
+    }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body {
+      min-height:100vh; min-height:100dvh; margin:0; color:var(--ink); letter-spacing:-.012em;
+      background:radial-gradient(circle,var(--dot) .8px,transparent 1px) center/18px 18px,var(--page);
+      display:grid; align-items:center; justify-items:center; padding:36px 16px;
+    }
+    main { width:min(100%,620px); min-width:0 }
+    header,.row,.brand,.offline,.key-info,.actions,button,.safety { display:flex; align-items:center }
+    header,.row { justify-content:space-between; gap:14px }
+    header { margin:0 4px 20px }
+    .brand { gap:9px; font-size:21px; font-weight:710; letter-spacing:-1px }
+    .offline { gap:6px; color:var(--muted); font-size:12px; font-weight:560 }
+    svg { flex:none }
+    .icon { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+    .card { border-radius:20px; background:var(--paper); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden }
+    section { padding:26px 30px }
+    section + section { border-top:1px solid var(--border) }
+    h1,h2,p { margin:0 }
+    h1 { font-size:27px; font-weight:690; letter-spacing:-.05em; line-height:1.24; margin-bottom:6px }
+    h2 { font-size:15px; font-weight:640; letter-spacing:-.02em }
+    p { color:var(--muted); font-size:13px; font-weight:450 }
+    .key { margin-top:24px }
+    .key-info { gap:11px; min-width:0 }
+    .key-badge { display:grid; place-items:center; color:var(--accent); background:var(--pale); width:40px; height:40px; border-radius:11px; flex:none }
+    .key-badge .icon { width:21px; height:21px }
+    .ready .key-badge { color:var(--verified); background:var(--ok) }
+    #key-name { line-height:1.5; font-size:12px; overflow-wrap:anywhere; margin-top:1px }
+    .ready #key-name { color:var(--verified) }
+    button {
+      justify-content:center; flex:none; gap:7px; height:39px; min-width:0; border:1px solid var(--border);
+      color:var(--ink); font:inherit; font-size:13px; letter-spacing:-.012em; font-weight:600; padding:0 14px;
+      background:var(--paper); border-radius:10px; cursor:pointer; box-shadow:0 1px 2px #14172a08;
+      transition:background-color 130ms, transform 130ms; touch-action:manipulation;
+    }
+    button:disabled { box-shadow:none; cursor:default; opacity:.5 }
+    #issue { color:#fff; background:var(--orange); border-color:#cd3d16; box-shadow:inset 0 1px #fff3,0 1px 3px #8a230e18 }
+    #issue:disabled { opacity:1; background:var(--soft); border-color:var(--border); color:var(--muted); box-shadow:none }
+    :focus-visible { outline:2px solid var(--orange); outline-offset:3px }
+    @media (hover:hover) {
+      button:enabled:hover { background:var(--hover) }
+      #issue:enabled:hover { background:#d73e13 }
+    }
+    @media (prefers-reduced-motion:no-preference) { button:enabled:active { transform:scale(.97) } }
+    textarea {
+      width:100%; min-height:95px; margin:17px 0 12px; padding:14px 15px; resize:none; display:block;
+      background:var(--soft); color:var(--ink); border:1px solid var(--border); border-radius:11px;
+      font:500 13px/1.65 ui-monospace, "SFMono-Regular", Consolas, monospace; overflow-wrap:anywhere; word-break:break-all;
+    }
+    textarea::placeholder { color:var(--muted); font:450 13px/1.65 system-ui,sans-serif; word-break:normal }
+    .actions { gap:10px }
+    .actions button { flex:1 }
+    #status,#error { margin-top:13px; font-size:12.5px }
+    #status:empty,#error:empty { display:none }
+    #error { color:var(--error); font-weight:550 }
+    .safety { align-items:flex-start; padding:20px 30px; gap:11px; background:var(--soft); border-top:1px solid var(--border) }
+    .safety svg { color:var(--accent); margin-top:2px }
+    .safety p { font-size:12.5px; line-height:1.6 }
+    strong { display:block; font-size:13px; font-weight:640; color:var(--ink); margin-bottom:2px }
+    @media (max-width:480px) {
+      body { padding:22px 12px }
+      header { margin-bottom:14px }
+      section,.safety { padding:20px 17px }
+      .row { gap:8px }
+      h1 { font-size:24px }
+      .key-info { gap:8px }
+      .key-badge { width:32px; height:34px }
+      button { padding:0 11px; height:43px; gap:6px }
+      textarea { min-height:133px; padding:12px }
+    }
+    @media (max-width:370px) {
+      .key { flex-wrap:wrap }
+      .key button { width:100% }
+      .actions { flex-direction:column; gap:8px }
+      .actions button { flex:auto; width:100% }
+      textarea { min-height:160px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+          <defs><linearGradient id="orange" x2=".95" y2="1"><stop stop-color="#ff8546"/><stop offset="1" stop-color="#f33d17"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#orange)"/>
+          <path d="M6.5 18.3 16.8 8a3.4 3.4 0 0 1 2.4-1h10.3L19.2 17.3a3.4 3.4 0 0 1-2.4 1Zm0 10.7 10.3-10.3a3.4 3.4 0 0 1 2.4-1h10.3L19.2 28a3.4 3.4 0 0 1-2.4 1Z" fill="#fff"/>
+        </svg>
+        Shotloom
+      </div>
+      <div class="offline">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M8.5 10.5l2.5 2.5 4.5-5"/></svg>
+        Offline owner tool
+      </div>
+    </header>
+    <div class="card">
+      <section aria-labelledby="heading">
+        <h1 id="heading">License issuer</h1>
+        <p>Create a perpetual Shotloom license on this computer.</p>
+        <div class="row key" id="key-row">
+          <div class="key-info">
+            <div class="key-badge">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3a6.1 6.1 0 0 1-6.9 9.9L10 16H7v3H4v2H2v-5l8.4-8.4A6.1 6.1 0 0 1 20 3Z"/><circle cx="16.5" cy="7" r="1.25"/></svg>
+            </div>
+            <div>
+              <h2>Signing key</h2>
+              <p id="key-name">shotloom-signing.key</p>
+            </div>
+          </div>
+          <input id="signing-key" type="file" accept=".key" autocomplete="off" aria-label="Private signing key" hidden disabled>
+          <button type="button" id="choose-key" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v2"/><path d="M2 18.5 5.3 12a2 2 0 0 1 1.8-1H22l-3.4 8a2 2 0 0 1-1.8 1H4a2 2 0 0 1-2-1.5Z"/></svg>
+            Choose key
+          </button>
+          <button type="button" id="forget" hidden>Forget key</button>
+        </div>
+        <p id="error" role="alert"></p>
+        <noscript>Open this file in a browser with JavaScript and Web Crypto enabled.</noscript>
+      </section>
+      <section aria-labelledby="license-heading">
+        <div class="row">
+          <h2 id="license-heading">License</h2>
+          <button type="button" id="issue" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Create license
+          </button>
+        </div>
+        <textarea id="token" rows="3" aria-label="Signed license" readonly autocomplete="off" spellcheck="false" autocapitalize="off" translate="no" placeholder="Your signed license will appear here."></textarea>
+        <div class="actions">
+          <button type="button" id="copy" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+            Copy license
+          </button>
+          <button type="button" id="download" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            Download file
+          </button>
+        </div>
+        <p id="status" role="status">Only this tab holds the key. Forget it when you finish.</p>
+      </section>
+      <div class="safety">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+        <p><strong>Keep the signing key private</strong>Open the key only in your trusted local copy of this tool. Never upload it to a website or send it to anyone. Share only the generated license.</p>
+      </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      'use strict'
+      const byId = id => document.getElementById(id)
+      const picker = byId('signing-key'), choose = byId('choose-key'), forget = byId('forget')
+      const issue = byId('issue'), copy = byId('copy'), download = byId('download')
+      const token = byId('token'), status = byId('status'), error = byId('error')
+      const keyRow = byId('key-row'), keyName = byId('key-name')
+      const encoder = new TextEncoder()
+      let publicKey, signingKey, generation = 0
+
+      function encode(bytes) {
+        return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+      }
+
+      function reset(message = '') {
+        generation++
+        signingKey = undefined
+        token.value = picker.value = ''
+        copy.disabled = download.disabled = issue.disabled = true
+        choose.disabled = picker.disabled = !publicKey
+        choose.hidden = false
+        forget.hidden = true
+        keyRow.classList.remove('ready')
+        keyName.textContent = 'shotloom-signing.key'
+        error.textContent = ''
+        status.textContent = message
+      }
+
+      async function start() {
+        reset('The signing key stays in this tab until you forget it or close the tab.')
+        if (location.protocol !== 'file:' || window.top !== window.self) {
+          error.textContent = 'Open your trusted issuer HTML file directly from disk. Websites and embedded copies are disabled.'
+          return
+        }
+        const encoded = document.querySelector('meta[name=shotloom-issuer-public]').content
+        if (!/^[\w-]{43}$/.test(encoded)) {
+          error.textContent = 'This copy has no verification key. Use the packaged owner copy of the issuer.'
+          return
+        }
+        try {
+          const bytes = Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/') + '='), c => c.charCodeAt(0))
+          if (bytes.length !== 32 || encode(bytes) !== encoded) throw new Error()
+          publicKey = await crypto.subtle.importKey('raw',bytes,'Ed25519',false,['verify'])
+          picker.disabled = choose.disabled = false
+        } catch {
+          error.textContent = 'Cannot load the verification key. Open a configured owner copy in a browser that supports Ed25519.'
+        }
+      }
+
+      async function signVerified(key, message) {
+        const signature = await crypto.subtle.sign('Ed25519',key,message)
+        if (!await crypto.subtle.verify('Ed25519',publicKey,signature,message)) return null
+        return new Uint8Array(signature)
+      }
+
+      choose.onclick = () => picker.click()
+      picker.onchange = async () => {
+        const file = picker.files[0]
+        picker.value = ''
+        if (!file || !publicKey) return
+        reset('Checking your signing key…')
+        const attempt = generation
+        choose.disabled = picker.disabled = true
+        let bytes
+        try {
+          if (file.size < 32 || file.size > 4096) throw new Error()
+          bytes = new Uint8Array(await file.arrayBuffer())
+          if (attempt !== generation) return
+          const candidate = await crypto.subtle.importKey('pkcs8',bytes,'Ed25519',false,['sign'])
+          bytes.fill(0)
+          if (attempt !== generation) return
+          // Check ownership with a random challenge before enabling issuance.
+          const verified = await signVerified(candidate,crypto.getRandomValues(new Uint8Array(32)))
+          if (attempt !== generation) return
+          if (!verified) {
+            reset()
+            error.textContent = 'This signing key belongs to a different issuer. Choose the matching shotloom-signing.key.'
+            return
+          }
+          signingKey = candidate
+          keyRow.classList.add('ready')
+          keyName.textContent = 'Verified for this issuer'
+          choose.hidden = true
+          forget.hidden = issue.disabled = false
+          status.textContent = 'Ready to sign. Forget the key when you finish.'
+          issue.focus()
+        } catch {
+          if (attempt !== generation) return
+          reset()
+          error.textContent = 'Cannot read this key. Choose the original unencrypted Ed25519 PKCS#8 file, shotloom-signing.key.'
+        } finally {
+          bytes?.fill(0)
+        }
+      }
+
+      issue.onclick = async () => {
+        if (!signingKey || issue.disabled) return
+        const attempt = ++generation
+        issue.disabled = copy.disabled = download.disabled = true
+        token.value = ''
+        status.textContent = 'Signing and verifying…'
+        try {
+          const message = 'SLP1.' + encode(crypto.getRandomValues(new Uint8Array(16)))
+          const signature = await signVerified(signingKey,encoder.encode(message))
+          if (attempt !== generation) return
+          if (!signature || signature.length !== 64) throw new Error()
+          token.value = message + '.' + encode(signature)
+          issue.disabled = copy.disabled = download.disabled = false
+          status.textContent = 'License verified. Save it before creating another one.'
+        } catch {
+          if (attempt !== generation) return
+          reset()
+          error.textContent = 'The license could not be verified. Select your key again.'
+        }
+      }
+
+      copy.onclick = async () => {
+        const attempt = generation
+        if (!token.value) return
+        try {
+          await navigator.clipboard.writeText(token.value)
+          if (attempt === generation) status.textContent = 'License copied to the clipboard.'
+        } catch {
+          if (attempt !== generation) return
+          token.focus()
+          token.select()
+          status.textContent = 'The browser blocked clipboard access. Copy the selected license manually or download the file.'
+        }
+      }
+      download.onclick = () => {
+        if (!token.value) return
+        const url = URL.createObjectURL(new Blob([token.value],{type:'text/plain'}))
+        const link = document.createElement('a')
+        try {
+          link.href = url
+          link.download = 'shotloom-' + token.value.split('.')[1] + '.shotloom-license'
+          document.body.append(link)
+          link.click()
+          status.textContent = 'License download requested.'
+        } finally {
+          link.remove()
+          setTimeout(() => URL.revokeObjectURL(url),10000)
+        }
+      }
+      forget.onclick = () => {
+        reset('Key and license cleared from this tab. Files and clipboard contents are unchanged.')
+        choose.focus()
+      }
+      window.addEventListener('pagehide',() => reset())
+      start()
+    })()
+  </script>
+</body>
+</html>

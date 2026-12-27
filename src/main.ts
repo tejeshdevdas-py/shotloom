@@ -7,6 +7,7 @@ import { $, button, input, setupUI, toast } from './ui.ts'
 import { View } from './view.ts'
 import { enablePinch } from './pinch.ts'
 import { connectPanels } from './panels.ts'
+import { connectPremium } from './premium.ts'
 
 function start(initial: Project) {
   const history = new History(initial)
@@ -84,7 +85,7 @@ function start(initial: Project) {
 
   // A live drag is a preview until pointerup. Never export the previous state
   // while a user is still drawing, especially during a redaction.
-  for (const id of ['copy', 'export', 'import', 'save-project']) {
+  for (const id of ['copy', 'export', 'import', 'save-project', 'premium']) {
     $(id).addEventListener('click', event => {
       if (!edits.busy) return
       event.stopImmediatePropagation()
@@ -93,6 +94,7 @@ function start(initial: Project) {
     },true)
   }
   const syncPanels = connectPanels(history, travel, edits.syncLayers)
+  const premium = connectPremium()
   const syncFiles = connectFiles(get,next => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     history.record(next)
@@ -100,7 +102,7 @@ function start(initial: Project) {
     edits.reset(true)
     view.reset()
     sync()
-  },toast,() => edits.busy)
+  },toast,premium,() => edits.busy)
 
   document.addEventListener('keydown',e => {
     if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return

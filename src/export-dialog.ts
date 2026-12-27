@@ -1,6 +1,25 @@
 import { download, type Format } from './files.ts'
 import { ExportEncoder, samePixels, type Settings } from './encoding.ts'
 import { canRender, layout, type Project } from './model.ts'
+import type { PremiumAccess } from './premium.ts'
+
+const premiumScales = new Set(['2', '3', 'custom'])
+
+// Find the largest legal long edge using the same rounding as the renderer.
+// This also handles aspect-ratio padding that makes even half size too large.
+function fitScale(width: number, height: number, side: number) {
+  const longest = Math.max(width, height)
+  let low = 1, high = Math.min(side, longest)
+  while (low < high) {
+    const edge = Math.ceil((low + high) / 2)
+    const factor = edge / longest
+    const w = Math.max(1, Math.round(width * factor))
+    const h = Math.max(1, Math.round(height * factor))
+    if (canRender(w, h)) low = edge
+    else high = edge - 1
+  }
+  return low / longest
+}
 
 function readableSize(bytes: number) {
   if (bytes < 1000) return bytes + ' B'
@@ -8,7 +27,9 @@ function readableSize(bytes: number) {
   return (bytes / 1_000_000).toFixed(2) + ' MB'
 }
 
-export function connectExport(open: HTMLButtonElement, get: () => Project, toast: (text: string) => void) {
+export function connectExport(
+  open: HTMLButtonElement, get: () => Project, toast: (text: string) => void, premium: PremiumAccess,
+) {
   const dialog = document.querySelector<HTMLDialogElement>('#export-dialog')!
   const title = document.querySelector<HTMLInputElement>('#export-title')!
   const format = document.querySelector<HTMLSelectElement>('#format')!
@@ -17,19 +38,34 @@ export function connectExport(open: HTMLButtonElement, get: () => Project, toast
   const pixelWidth = document.querySelector<HTMLInputElement>('#pixel-width')!
   const pixelHeight = document.querySelector<HTMLInputElement>('#pixel-height')!
   const options = Array.from(scale.options).filter(option => option.value !== 'custom')
+  const paid = Array.from(scale.options).filter(option => premiumScales.has(option.value))
+    .map(option => ({ option, label: option.text }))
+  const fit = new Option('Fit', 'fit')
+  scale.prepend(fit)
   const quality = document.querySelector<HTMLInputElement>('#quality')!
   const qualityWrap = document.querySelector<HTMLElement>('#quality-wrap')!
   const qualityValue = document.querySelector<HTMLOutputElement>('#quality-value')!
   const size = document.querySelector<HTMLElement>('#export-size')!
   const fileSize = document.querySelector<HTMLOutputElement>('#file-size')!
   const save = document.querySelector<HTMLButtonElement>('#download')!
+  const unlock = document.querySelector<HTMLButtonElement>('#unlock-export')!
   const label = document.querySelector<HTMLElement>('#download-label')!
   const encoder = new ExportEncoder()
-  type Job = Settings & { result?: Promise<Blob> }
+  type Job = Settings & { choice: string, result?: Promise<Blob> }
   let active: Job | undefined
   let timer = 0
   let axis: HTMLInputElement | undefined
   let lastScale = 1
+
+  function locked() {
+    return premiumScales.has(scale.value) && !premium.active
+  }
+
+  function updateLabels() {
+    for (const { option, label } of paid) option.text = premium.active ? label : label + ' · Premium'
+    dialog.classList.toggle('free-export', !premium.active)
+  }
+  updateLabels()
 
   const presets = document.createElement('div')
   presets.className = 'size-presets'
@@ -97,6 +133,7 @@ export function connectExport(open: HTMLButtonElement, get: () => Project, toast
     quality.setAttribute('aria-valuetext', qualityValue.value)
     quality.style.setProperty('--fill', (quality.valueAsNumber - 1) / 99 * 100 + '%')
     fileSize.value = fileSize.title = ''
+    fileSize.setAttribute('aria-busy', 'false')
     const project = get()
     encoder.sync(project)
     const { width, height } = layout(project)
@@ -115,17 +152,22 @@ export function connectExport(open: HTMLButtonElement, get: () => Project, toast
       option.disabled = !canRender(w, h) || Math.max(w, h) > side
     }
     const available = options.filter(option => !option.disabled)
+    const needsFit = !available.some(option => !premiumScales.has(option.value))
+    fit.hidden = fit.disabled = !needsFit
+    if (!isCustom && !available.some(option => option.selected)) {
+      scale.value = needsFit ? fit.value : (available.find(option => option.value === '1') ?? available[0]).value
+    }
+
+    // Keep size editing and validation available, but don't even look up
+    // cached image bytes for a locked choice.
+    const gated = locked()
+    save.hidden = save.disabled = gated
+    unlock.hidden = !gated
+    if (gated) encoder.close()
     let factor = lastScale
     if (!isCustom) {
       axis = undefined
-      if (!available.length) {
-        lastScale = 1920 / Math.max(width, height)
-        return invalid('No preset fits. Choose Custom to set a smaller size.')
-      }
-      if (!available.some(option => option.selected)) {
-        scale.value = (available.find(option => option.value === '1') ?? available[0]).value
-      }
-      factor = lastScale = Number(scale.value)
+      factor = lastScale = scale.value === 'fit' ? fitScale(width, height, side) : Number(scale.value)
     } else if (axis) {
       const value = axis.valueAsNumber
       if (!Number.isInteger(value) || value <= 0) {
@@ -160,8 +202,9 @@ export function connectExport(open: HTMLButtonElement, get: () => Project, toast
     if (!canRender(w, h)) return invalid('Reduce the dimensions to stay within 32 megapixels.')
     const matte = format.value === 'jpeg' && project.style.background === 'transparent' ? ' · White background' : ''
     size.textContent = `${w} × ${h} px${matte}`
+    if (gated) return
     const job: Job = {
-      project, format: format.value as Format, scale: factor, quality: quality.valueAsNumber / 100,
+      project, choice: scale.value, format: format.value as Format, scale: factor, quality: quality.valueAsNumber / 100,
     }
     active = job
     const cached = encoder.cached(job)
@@ -177,12 +220,13 @@ export function connectExport(open: HTMLButtonElement, get: () => Project, toast
   }
 
   async function prepare(job: Job, saving: boolean) {
-    if (job !== active || !dialog.open) return
+    const current = () => job === active && dialog.open && job.choice === scale.value && !locked()
+    if (!current()) return
     if (saving) {
       clearTimeout(timer)
       busy(true)
     }
-    const valid = () => dialog.open && job === active && (saving || !save.disabled)
+    const valid = () => current() && (saving || !save.disabled)
     try {
       // The preview and download share a single encode, even while it is in flight.
       const blob = await (job.result ??= encoder.encode(job))
@@ -218,6 +262,21 @@ export function connectExport(open: HTMLButtonElement, get: () => Project, toast
     refresh()
   })
   dialog.addEventListener('close', () => { if (!dialog.open) stop() })
+  unlock.addEventListener('click', () => {
+    if (dialog.open && locked()) premium.show()
+  })
+  premium.onChange(() => {
+    updateLabels()
+    if (!dialog.open) return
+    const activating = !unlock.hidden && premium.active
+    refresh()
+    if (activating) requestAnimationFrame(() => {
+      if (!dialog.open || !premium.active) return
+      const field = custom.querySelector<HTMLInputElement>('[aria-invalid=true]')
+      if (save.disabled) (field ?? scale).focus()
+      else save.focus()
+    })
+  })
   format.addEventListener('change', refresh)
   scale.addEventListener('change', refresh)
   quality.addEventListener('input', refresh)

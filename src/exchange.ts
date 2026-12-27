@@ -3,6 +3,7 @@ import { connectExport } from './export-dialog.ts'
 import { project, type Project } from './model.ts'
 import { decodeProject } from './project-file.ts'
 import { connectProjectSave } from './project-dialog.ts'
+import type { PremiumAccess } from './premium.ts'
 
 function editingText(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable ||
@@ -21,7 +22,7 @@ function pickImage(files: FileList) {
 }
 
 export function connectFiles(get: () => Project, replace: (project: Project) => void,
-  toast: (text: string) => void, editing = () => false) {
+  toast: (text: string) => void, premium: PremiumAccess, editing = () => false) {
   const pick = document.querySelector<HTMLButtonElement>('#import')!
   const input = document.querySelector<HTMLInputElement>('#image-file')!
   const drop = document.querySelector<HTMLElement>('#drop')!
@@ -139,5 +140,5 @@ export function connectFiles(get: () => Project, replace: (project: Project) => 
   })
 
   connectProjectSave(get, toast)
-  return connectExport(openExport, get, toast)
+  return connectExport(openExport, get, toast, premium)
 }

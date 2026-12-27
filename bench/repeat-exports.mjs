@@ -1,4 +1,4 @@
-// Usage: node bench/repeat-exports.mjs path/to/v1.1.0.html [results.json]
+// Usage: node bench/repeat-exports.mjs path/to/v1.1.0.html path/to/v1.2.0.html [results.json]
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -6,10 +6,10 @@ import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const versions = ['1.1.0', '1.2.0']
-if (!process.argv[2]) throw new Error('Provide a local v1.1.0 HTML file for comparison')
+if (!process.argv[3]) throw new Error('Provide local v1.1.0 and v1.2.0 HTML files for comparison')
 const builds = [
   pathToFileURL(process.argv[2]),
-  new URL('../dist/Shotloom.html', import.meta.url),
+  pathToFileURL(process.argv[3]),
 ]
 const fingerprints = await Promise.all(builds.map(async path =>
   createHash('sha256').update(await readFile(path)).digest('hex')))
@@ -207,7 +207,7 @@ try {
   }
   const json = JSON.stringify(report, null, 2) + '\n'
   process.stdout.write(json)
-  if (process.argv[3]) await writeFile(process.argv[3], json)
+  if (process.argv[4]) await writeFile(process.argv[4], json)
 } finally {
   await browser.close()
 }

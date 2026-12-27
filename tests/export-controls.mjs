@@ -39,7 +39,13 @@ async function setup(page) {
       return p
     }
     window.current = fixture(640, 360)
-    window.sync = io.connectExport(document.getElementById('export'), () => current, () => {})
+    window.access = {
+      active: true, shown: 0,
+      show() { this.shown++ },
+      onChange(listener) { this.notify = listener },
+      set(value) { this.active = value; this.notify() },
+    }
+    window.sync = io.connectExport(document.getElementById('export'), () => current, () => {}, access)
     window.calls = 0
     const encode = HTMLCanvasElement.prototype.toBlob
     HTMLCanvasElement.prototype.toBlob = function (...args) {
@@ -150,6 +156,107 @@ async function checkControls(page) {
   await download(page, 'Original.png', 16384, 64)
 }
 
+async function checkAccess(page) {
+  const $ = selector => page.locator(selector)
+  const scale = $('#scale'), save = $('#download'), unlock = $('#unlock-export')
+  const setAccess = value => page.evaluate(enabled => access.set(enabled), value)
+  const downloads = []
+  page.on('download', file => downloads.push(file.suggestedFilename()))
+  const locked = async dimensions => {
+    assert.ok(await save.isHidden() && await save.isDisabled())
+    assert.ok(await unlock.isVisible())
+    assert.equal(await $('#file-size').getAttribute('title'), '')
+    assert.equal(await $('#file-size').textContent(), '')
+    assert.equal(await $('#file-size').getAttribute('aria-busy'), 'false')
+    assert.match(await $('#export-size').textContent(), dimensions)
+    assert.match(await $('#scale option:checked').textContent(), /Premium/)
+  }
+  await setAccess(false)
+  await $('#export').click()
+  await ready(page)
+  assert.equal(await scale.inputValue(), '1')
+  const baseline = await calls(page)
+  await scale.selectOption('2')
+  await locked(/1280 × 720 px/)
+  await $('#export-title').press('Enter')
+  await scale.selectOption('3')
+  await locked(/1920 × 1080 px/)
+  await scale.selectOption('custom')
+  // The exact same dimensions as cached free PNG bytes must still be gated.
+  await $('#pixel-width').fill('640')
+  await $('#pixel-width').press('Enter')
+  await locked(/640 × 360 px/)
+  await $('#pixel-width').fill('601')
+  await $('#format').selectOption('jpeg')
+  await $('#quality').fill('86')
+  await locked(/601 × 338 px/)
+  await $('#format').selectOption('webp')
+  await locked(/601 × 338 px/)
+  await $('#format').selectOption('png')
+  // Wait beyond the preview debounce to catch a late encode.
+  await page.waitForTimeout(250)
+  assert.deepEqual(await page.evaluate(() => [access.shown, window.calls]), [0, baseline])
+  await unlock.click()
+  assert.equal(await page.evaluate(() => access.shown), 1)
+  await setAccess(true)
+  await page.waitForFunction(() => document.activeElement.id === 'download')
+  await download(page, 'Original.png', 601, 338)
+
+  // Reopening the dialog without entitlement must not expose a paid result.
+  await setAccess(false)
+  await $('#export').click()
+  await locked(/601 × 338 px/)
+  await scale.selectOption('1')
+  await download(page, 'Original.png', 640, 360)
+  for (const [format, suffix] of [['jpeg', 'jpg'], ['webp', 'webp']]) {
+    await $('#export').click()
+    await $('#format').selectOption(format)
+    await scale.selectOption('0.5')
+    await download(page, 'Original.' + suffix, 320, 180)
+  }
+
+  // Revoke access while a real encode is in flight, then release the callback.
+  await setAccess(true)
+  await page.evaluate(() => {
+    const original = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      HTMLCanvasElement.prototype.toBlob = original
+      return original.call(this, blob => { window.finish = () => callback(blob) }, ...args)
+    }
+  })
+  await $('#export').click()
+  await scale.selectOption('2')
+  await page.waitForFunction(() => !!window.finish)
+  const inFlight = await calls(page)
+  await save.click()
+  await setAccess(false)
+  await page.evaluate(() => window.finish())
+  await locked(/1280 × 720 px/)
+  await setAccess(true)
+  await ready(page)
+  assert.equal(await calls(page), inFlight + 1, 'Canceled bytes entered the result cache')
+  await page.keyboard.press('Escape')
+  assert.deepEqual(downloads, ['Original.png', 'Original.png', 'Original.jpg', 'Original.webp'])
+
+  // Read the derived dimensions before the preview delay to avoid a 32 MP
+  // allocation merely to exercise the fallback for very large compositions.
+  const fit = await page.evaluate(() => {
+    access.set(false)
+    const p = fixture(320, 180)
+    p.style.padding = 12000
+    window.current = p
+    sync()
+    document.getElementById('export').click()
+    const save = document.getElementById('download')
+    const [w, h] = document.getElementById('export-size').textContent.match(/\d+/g).map(Number)
+    const result = [document.getElementById('scale').value, !save.hidden && !save.disabled,
+      w * h <= 32000000, Math.abs(w / h - 24320 / 24180) < .001]
+    document.getElementById('export-dialog').close()
+    return result
+  })
+  assert.deepEqual(fit, ['fit', true, true, true])
+}
+
 async function checkCache(page) {
   const stats = await page.evaluate(async () => {
     const encoder = new io.ExportEncoder()
@@ -210,8 +317,14 @@ try {
   await setup(page)
   await checkControls(page)
   await checkCache(page)
+  await page.close()
+  const free = await browser.newPage({ offline: true, viewport: { width: 360, height: 640 } })
+  free.setDefaultTimeout(7500)
+  free.on('pageerror', error => errors.push(error.message))
+  await setup(free)
+  await checkAccess(free)
   assert.deepEqual(errors, [])
-  console.log('Custom export checks passed for pixels, bytes, quality, presets, bounds, redaction and eviction')
+  console.log('Export checks passed for pixels, quality, presets, bounds, redaction, caching, access and free Fit')
 } finally {
   await browser.close()
 }

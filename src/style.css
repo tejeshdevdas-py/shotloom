@@ -1,6 +1,7 @@
 @import './layers.css';
 @import './export.css';
 @import './panels.css';
+@import './premium.css';
 
 @font-face {
   font-family: 'Inter Variable';

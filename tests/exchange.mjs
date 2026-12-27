@@ -43,7 +43,8 @@ async function setup(page) {
       project: io.project(canvas, 'Fixture'), imports: 0, messages: [], calls: [],
       mode: '', live: 0, peak: 0, urls: 0, revoked: 0,
     }
-    io.connectFiles(() => t.project, p => { t.project = p; t.imports++ }, text => t.messages.push(text))
+    const premium = { active: true, onChange() {}, show() { throw new Error('Already active') } }
+    io.connectFiles(() => t.project, p => { t.project = p; t.imports++ }, text => t.messages.push(text), premium)
     const create = URL.createObjectURL, revoke = URL.revokeObjectURL
     URL.createObjectURL = blob => { t.urls++; return create(blob) }
     URL.revokeObjectURL = url => { t.revoked++; revoke(url) }
@@ -276,7 +277,7 @@ async function errorsAndBounds(page) {
     if (mode === 'null') await save(page, 'new.jpg')
     else await page.keyboard.press('Escape')
   }
-  for (const [padding, allowed] of [[4100, true], [12000, false]]) {
+  for (const [padding, scale] of [[4100, '0.5'], [12000, 'fit']]) {
     const state = await page.evaluate(padding => {
       test.project = { ...test.project, style: { ...test.project.style, padding } }
       document.querySelector('#export').click()
@@ -284,7 +285,7 @@ async function errorsAndBounds(page) {
       document.querySelector('dialog[open]').close()
       return result
     }, padding)
-    assert.deepEqual(state, ['0.5', allowed])
+    assert.deepEqual(state, [scale, true])
   }
   await page.evaluate(() => {
     test.project = { ...test.project, style: { ...test.project.style, padding: 900, background: 'solid' } }

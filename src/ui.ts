@@ -3,7 +3,7 @@ import {
   Pencil, Type, Highlighter, EyeOff, Undo2, Redo2, ImagePlus, Copy,
   Download, Keyboard, Minus, Plus, Scan, Trash2, Check, Palette, Shuffle,
   SquareDashed, RotateCcw, RectangleHorizontal, ChevronDown, PanelTop, Link2, X,
-  Bookmark, BringToFront, SendToBack, CopyPlus, Moon, Sun, PanelRight, Eraser, Save, FolderOpen, LockKeyhole,
+  Bookmark, BringToFront, SendToBack, CopyPlus, Moon, Sun, PanelRight, Eraser, Save, FolderOpen, LockKeyhole, Crown,
 } from 'lucide'
 import type { MarkKind } from './marks.ts'
 
@@ -21,7 +21,7 @@ const icons = {
   ratio:RectangleHorizontal, down:ChevronDown, window:PanelTop, link:Link2, x:X,
   bookmark:Bookmark, duplicate:CopyPlus, front:BringToFront, back:SendToBack,
   moon:Moon, sun:Sun, panel:PanelRight, plain:Eraser,
-  save:Save, folder:FolderOpen, private:LockKeyhole,
+  save:Save, folder:FolderOpen, private:LockKeyhole, crown:Crown,
   number: [...Circle, ['path', {d:'M10 10l2-2v8'}]] as typeof Circle,
 }
 export const tools: Record<Tool,[label:string, shortcut:string]> = {
