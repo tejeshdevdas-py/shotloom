@@ -2,7 +2,7 @@
 
 Frame, annotate, and redact screenshots in a single offline HTML file.
 
-**Local review build · 1.3.0** · [Latest public release](https://github.com/tejeshdevdas-py/shotloom/releases/latest) · [MIT license](LICENSE)
+**[Download Shotloom.html](https://github.com/tejeshdevdas-py/shotloom/releases/latest/download/Shotloom.html)** · [Release notes](https://github.com/tejeshdevdas-py/shotloom/releases/latest) · [MIT license](LICENSE)
 
 ![Shotloom showing the Dolomites sample with a browser frame and an apricot background](docs/editor.png)
 
@@ -23,7 +23,7 @@ The editor verifies the signed key offline. Licenses have no expiry or device li
 
 ## Make your first image
 
-1. Open the provided Shotloom.html in a recent browser such as Chrome or Edge. Try the editing tools on the included example.
+1. Download Shotloom.html and open it in a recent browser such as Chrome or Edge. Try the editing tools on the included example.
 2. Open a file, drop it on the editor, or paste a screenshot from your clipboard.
 3. Choose a background. Adjust padding, corner radius, shadow, aspect ratio, and the optional browser frame.
 4. Drag on the screenshot to crop, draw, highlight, or cover sensitive details. Click to place text or a numbered marker. Select a mark to drag its handles, change its color, duplicate it or move it between layers.
@@ -86,9 +86,11 @@ Use Command in place of Ctrl on a Mac. Press `?` for help.
 
 ## Develop
 
-Use Node.js 24 or newer and npm. Extract the review ZIP and run the following in the extracted shotloom folder. The app uses TypeScript, Canvas 2D, and esbuild.
+Use Node.js 24 or newer and npm. The app uses TypeScript, Canvas 2D, and esbuild.
 
 ```sh
+git clone https://github.com/tejeshdevdas-py/shotloom.git
+cd shotloom
 npm ci --ignore-scripts
 npm run dev
 ```
