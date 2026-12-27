@@ -150,3 +150,39 @@ test('only the last 75 edits can be undone and replayed', () => {
   assert.equal(history.past.length, 75)
   assert.equal(history.future.length, 0)
 })
+
+test('history can jump repeatedly across the retained window and branch from any step', () => {
+  const start = project(source(), '0')
+  const history = new History(start)
+  const states = Array.from({length: 100}, (_, i) => ({ ...start, title: String(i+1) }))
+  for (const state of states) history.record(state)
+  const retained = states.slice(-76)
+  for (let i = 0; i < 152; i++) {
+    const index = i * 31 % retained.length
+    history.go(index)
+    assert.equal(history.state, retained[index])
+    assert.deepEqual(history.past, retained.slice(0,index))
+    assert.deepEqual(history.future, retained.slice(index+1).reverse())
+  }
+  history.go(24)
+  history.record(start)
+  assert.equal(history.future.length,0)
+  history.go(24)
+  assert.equal(history.state,retained[24])
+  history.redo()
+  assert.equal(history.state,start)
+})
+
+test('invalid history indices leave the document and redo stack alone', () => {
+  const start = project(source(), 'A')
+  const history = new History(start)
+  history.record({ ...start, title:'B' })
+  history.record({ ...start, title:'C' })
+  history.undo()
+  for (const index of [-1, 0.1, 3, Infinity, NaN]) {
+    history.go(index)
+    assert.equal(history.state.title,'B')
+    assert.deepEqual(history.past,[start])
+    assert.equal(history.future[0].title,'C')
+  }
+})

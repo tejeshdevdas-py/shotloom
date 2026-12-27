@@ -105,4 +105,10 @@ export class History {
       this.state = next
     }
   }
+  /** Zero is the oldest retained state. Revisiting a step preserves redo. */
+  go(index: number) {
+    if (!Number.isInteger(index) || index < 0 || index > this.past.length + this.future.length) return
+    while (this.past.length > index) this.undo()
+    while (this.past.length < index) this.redo()
+  }
 }

@@ -165,10 +165,13 @@ export async function exportImage(project: Project, format: Format, scale: numbe
 
 export function download(blob: Blob, title: string): void {
   const extension = blob.type === 'image/jpeg' ? 'jpg' : blob.type === 'image/webp' ? 'webp' : 'png'
-  let name = title.trim()
-    .replace(/\.(png|jpe?g|webp|gif|avif|bmp)$/i, '')
+  downloadAs(blob, title.trim().replace(/\.(png|jpe?g|webp|gif|avif|bmp|shotloom)$/i, ''), extension)
+}
+
+export function downloadAs(blob: Blob, title: string, extension: 'png'|'jpg'|'webp'|'shotloom'): void {
+  let name = title
     .replace(/[<>:"/\\|?*\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '_')
-    .slice(0, 80).replace(/[. ]+$/g, '') || 'Shotloom'
+    .slice(0, 80).replace(/[\ud800-\udbff]$/, '').replace(/^[. ]+|[. ]+$/g, '') || 'Shotloom'
   if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)) name = '_' + name
   const link = document.createElement('a')
   const url = URL.createObjectURL(blob)

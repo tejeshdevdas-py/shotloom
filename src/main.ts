@@ -6,6 +6,7 @@ import { makeSample } from './sample.ts'
 import { $, button, input, setupUI, toast } from './ui.ts'
 import { View } from './view.ts'
 import { enablePinch } from './pinch.ts'
+import { connectPanels } from './panels.ts'
 
 function start(initial: Project) {
   const history = new History(initial)
@@ -32,6 +33,8 @@ function start(initial: Project) {
     if (button('undo').disabled !== !history.past.length) button('undo').disabled = !history.past.length
     if (button('redo').disabled !== !history.future.length) button('redo').disabled = !history.future.length
     inspect()
+    syncFiles()
+    syncPanels()
     view.project = p
     view.schedule()
   }
@@ -42,10 +45,12 @@ function start(initial: Project) {
     group = key
     sync()
   }
-  function travel(action: 'undo'|'redo') {
+  function travel(action: 'undo'|'redo'|number) {
+    if (edits.busy) return toast('Finish the current edit first.')
     group = undefined
     const previous = get()
-    history[action]()
+    if (typeof action === 'number') history.go(action)
+    else history[action]()
     const changed = previous.source !== get().source
     if (changed || previous.crop !== get().crop) view.reset()
     edits.reset(changed)
@@ -79,7 +84,7 @@ function start(initial: Project) {
 
   // A live drag is a preview until pointerup. Never export the previous state
   // while a user is still drawing, especially during a redaction.
-  for (const id of ['copy', 'export', 'import']) {
+  for (const id of ['copy', 'export', 'import', 'save-project']) {
     $(id).addEventListener('click', event => {
       if (!edits.busy) return
       event.stopImmediatePropagation()
@@ -87,14 +92,15 @@ function start(initial: Project) {
       toast('Finish the current edit first.')
     },true)
   }
-  connectFiles(get,next => {
+  const syncPanels = connectPanels(history, travel, edits.syncLayers)
+  const syncFiles = connectFiles(get,next => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     history.record(next)
     group = undefined
     edits.reset(true)
     view.reset()
     sync()
-  },toast)
+  },toast,() => edits.busy)
 
   document.addEventListener('keydown',e => {
     if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return
@@ -110,7 +116,7 @@ function start(initial: Project) {
       if (key === 'z') travel(e.shiftKey ? 'redo' : 'undo')
       else if (key === 'y') travel('redo')
       else if (key === 'o') $('import').click()
-      else if (key === 's') $('export').click()
+      else if (key === 's') $(e.shiftKey ? 'save-project' : 'export').click()
       else if (key === 'c' && e.shiftKey) $('copy').click()
       else if (!edits.key(e)) return
     } else {

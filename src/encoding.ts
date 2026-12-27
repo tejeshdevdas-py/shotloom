@@ -1,11 +1,28 @@
 import { encodeCanvas, renderExport, type Format } from './files.ts'
-import type { Project } from './model.ts'
+import { layout, type Project } from './model.ts'
 
 export interface Settings {
   project: Project
   format: Format
   scale: number
   quality: number
+}
+
+// Projects and the four components that determine their pixels are immutable.
+// Changing a title alone should not repeat a render or an encode.
+type Pixels = Pick<Project, 'source' | 'crop' | 'style' | 'marks'>
+export function samePixels(a: Pixels, b: Pixels) {
+  return a.source === b.source && a.crop === b.crop && a.style === b.style && a.marks === b.marks
+}
+
+function dimensions({ project, scale }: Settings) {
+  const { width, height } = layout(project)
+  return Math.round(width * scale) + 'x' + Math.round(height * scale)
+}
+
+function cacheKey(settings: Settings) {
+  const { format, quality } = settings
+  return dimensions(settings) + '/' + format + '/' + (format === 'png' ? 0 : quality)
 }
 
 /**
@@ -15,7 +32,9 @@ export interface Settings {
  */
 export class ExportEncoder {
   private tail = Promise.resolve()
-  private raster?: { project: Project, scale: number, white: boolean, canvas: HTMLCanvasElement }
+  private pixels?: Pixels
+  private readonly results = new Map<string, Blob>()
+  private raster?: { size: string, white: boolean, canvas: HTMLCanvasElement }
   private revision = 0
 
   invalidate() {
@@ -33,22 +52,68 @@ export class ExportEncoder {
     this.release()
   }
 
-  encode({ project, format, scale, quality }: Settings): Promise<Blob> {
+  // Called on every project edit, even while the dialog is closed. Retain
+  // encoded bytes only while they belong to the current artwork.
+  sync(project: Project) {
+    if (!this.pixels || samePixels(this.pixels, project)) return
+    this.close()
+    this.results.clear()
+    this.pixels = undefined
+  }
+
+  cached(settings: Settings) {
+    this.sync(settings.project)
+    if (!this.pixels) {
+      const { source, style, marks, crop } = settings.project
+      this.pixels = { source, style, marks, crop }
+    }
+    const key = cacheKey(settings)
+    const blob = this.results.get(key)
+    if (blob) {
+      this.results.delete(key)
+      this.results.set(key, blob)
+    }
+    return blob
+  }
+
+  private remember(key: string, blob: Blob) {
+    const budget = 8_000_000
+    if (blob.size > budget) return
+    let bytes = blob.size
+    for (const result of this.results.values()) bytes += result.size
+    for (const [oldKey, old] of this.results) {
+      if (this.results.size < 4 && bytes <= budget) break
+      bytes -= old.size
+      this.results.delete(oldKey)
+    }
+    this.results.set(key, blob)
+  }
+
+  encode(settings: Settings): Promise<Blob> {
+    const hit = this.cached(settings)
+    if (hit) return Promise.resolve(hit)
+    const { project, format, scale, quality } = settings
     const revision = this.revision
-    const result = this.tail.then(() => {
+    const result = this.tail.then(async () => {
       if (revision !== this.revision) throw new DOMException('Export canceled', 'AbortError')
+      const cached = this.cached(settings)
+      if (cached) return cached
       const white = format === 'jpeg'
+      const size = dimensions(settings)
       const last = this.raster
-      if (!last || last.project !== project || last.scale !== scale || last.white !== white) {
+      if (!last || last.size !== size || last.white !== white) {
         this.release()
-        this.raster = { project, scale, white, canvas: renderExport(project, scale, white) }
+        this.raster = { size, white, canvas: renderExport(project, scale, white) }
       }
       const { canvas } = this.raster!
       const bytes = encodeCanvas(canvas, format, quality)
       // Keep at most 16 MB of pixels for interactive quality changes. For
       // larger exports release the pixels as soon as toBlob takes its snapshot.
       if (canvas.width * canvas.height > 4_000_000) this.release()
-      return bytes
+      const blob = await bytes
+      if (revision !== this.revision) throw new DOMException('Export canceled', 'AbortError')
+      this.remember(cacheKey(settings), blob)
+      return blob
     })
     this.tail = result.then(() => {}, () => {})
     return result

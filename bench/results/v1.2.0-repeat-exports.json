@@ -1,0 +1,139 @@
+{
+  "browser": "Headless Chrome 159.0.8154.113",
+  "platform": "win32",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "workload": "Synthetic 1920 × 1080 screenshot at 2352 × 1512 px, 1× PNG, no shadow or rounding. Solid padding changes from #f8dfcd to #214864.",
+  "methodology": "One warm-up pair discarded, then alternating build order with fresh contexts. Each page exports once, repeats three times, edits, exports and repeats once more. Quartiles interpolate over all exports in each phase.",
+  "timing": "Browser performance.now() from Export or Download click to the download anchor. Immediate same-task clicks bypass delayed preview. Excludes interaction delays, byte checks and saving to disk.",
+  "checks": "SHA-256 bytes matched on every unchanged repeat and between builds. Every edit changed bytes and triggered a fresh encode.",
+  "measuredPairs": 10,
+  "results": [
+    {
+      "version": "1.1.0",
+      "htmlSha256": "cc92f76d14ff46e4ee27623e78f5263b1b210d51a7e09bda0fc83f0fa306415a",
+      "phases": {
+        "cold": {
+          "exports": 10,
+          "toBlobCalls": 10,
+          "openToAnchorMs": {
+            "median": 64.25,
+            "p25": 58.32,
+            "p75": 68.37
+          },
+          "downloadToAnchorMs": {
+            "median": 60,
+            "p25": 53.65,
+            "p75": 62.6
+          }
+        },
+        "repeat": {
+          "exports": 30,
+          "toBlobCalls": 30,
+          "openToAnchorMs": {
+            "median": 46.9,
+            "p25": 42.22,
+            "p75": 49.8
+          },
+          "downloadToAnchorMs": {
+            "median": 45.25,
+            "p25": 40.6,
+            "p75": 48.15
+          }
+        },
+        "edited": {
+          "exports": 10,
+          "toBlobCalls": 10,
+          "openToAnchorMs": {
+            "median": 43.2,
+            "p25": 40.27,
+            "p75": 47.78
+          },
+          "downloadToAnchorMs": {
+            "median": 41.65,
+            "p25": 38.35,
+            "p75": 45.88
+          }
+        },
+        "repeatEdited": {
+          "exports": 10,
+          "toBlobCalls": 10,
+          "openToAnchorMs": {
+            "median": 40.9,
+            "p25": 40.2,
+            "p75": 43.85
+          },
+          "downloadToAnchorMs": {
+            "median": 38.95,
+            "p25": 38.5,
+            "p75": 42.15
+          }
+        }
+      }
+    },
+    {
+      "version": "1.2.0",
+      "htmlSha256": "f53ef05319714e23af95ae8229ec7fa1d58812b4577f0f0815bd292061af794a",
+      "phases": {
+        "cold": {
+          "exports": 10,
+          "toBlobCalls": 10,
+          "openToAnchorMs": {
+            "median": 61.5,
+            "p25": 59.6,
+            "p75": 69.07
+          },
+          "downloadToAnchorMs": {
+            "median": 56.4,
+            "p25": 55,
+            "p75": 64.18
+          }
+        },
+        "repeat": {
+          "exports": 30,
+          "toBlobCalls": 0,
+          "openToAnchorMs": {
+            "median": 2.1,
+            "p25": 1.9,
+            "p75": 2.3
+          },
+          "downloadToAnchorMs": {
+            "median": 0.2,
+            "p25": 0.1,
+            "p75": 0.2
+          }
+        },
+        "edited": {
+          "exports": 10,
+          "toBlobCalls": 10,
+          "openToAnchorMs": {
+            "median": 42.3,
+            "p25": 39.55,
+            "p75": 48.7
+          },
+          "downloadToAnchorMs": {
+            "median": 40.4,
+            "p25": 37.75,
+            "p75": 46.83
+          }
+        },
+        "repeatEdited": {
+          "exports": 10,
+          "toBlobCalls": 0,
+          "openToAnchorMs": {
+            "median": 2.1,
+            "p25": 1.82,
+            "p75": 2.27
+          },
+          "downloadToAnchorMs": {
+            "median": 0.2,
+            "p25": 0.2,
+            "p75": 0.2
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+#panel-tabs {
+  position:sticky; top:0; z-index:2; background:inherit; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-evenly; gap:4px; padding:0 6px;
+}
+#panel-tabs button {
+  position:relative; height:46px; gap:5px; font-size:12.5px; font-weight:550; color:var(--muted);
+  padding:0 5px; border-radius:0; outline-offset:-3px; background:none;
+}
+#panel-tabs button:is([aria-selected=true],:hover) { color:inherit }
+#panel-tabs button[aria-selected=true] { font-weight:650 }
+#panel-tabs button[aria-selected=true]::after {
+  content:""; position:absolute; inset:auto 4px -1px; height:2px; border-radius:2px; background:var(--orange);
+}
+#layer-count {
+  padding:1px 5px; min-width:17px; border-radius:6px; background:var(--soft); font-weight:600;
+  font-size:10px; font-variant-numeric:tabular-nums;
+}
+#layers-panel,#history-panel { max-width:540px; margin:auto; padding:20px 16px }
+#history-panel .heading { margin:0 4px 12px }
+#history-panel .heading span { font-size:11px; color:var(--muted) }
+#history-panel p { margin:16px 5px; color:var(--muted); line-height:1.55; font-size:12px; font-weight:450 }
+#snapshots { list-style:none; margin:0; padding:0 }
+#snapshots li { position:relative; padding:2px 0 }
+#snapshots li:not(:last-child)::after {
+  content:""; position:absolute; top:calc(50% + 6px); left:17px; height:calc(100% - 12px);
+  width:1px; background:var(--line); pointer-events:none;
+}
+#snapshots button {
+  justify-content:start; text-align:left; height:40px; width:100%; gap:12px; padding:0 12px 0 14px;
+  font-size:12.5px; scroll-margin-block:54px 6px;
+}
+#snapshots button::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--muted) }
+#snapshots button[data-future] { color:var(--muted) }
+#snapshots button[data-future]::before { background:none; border:1px solid; box-sizing:border-box }
+#snapshots button[aria-current] { background:var(--pale); font-weight:620 }
+#snapshots button[aria-current]::before { background:var(--orange); box-shadow:0 0 0 3px #fd6a3422 }
+#snapshots button[aria-current]::after { content:"Current"; margin-left:auto; font-size:11px; font-weight:520 }
+#appearance-panel :is(button,input,select) { scroll-margin-block:54px 9px }
+#project-dialog #project-warning {
+  display:flex; align-items:start; gap:10px; padding:14px; border-radius:12px; background:var(--pale);
+  margin:16px 0 20px; color:#813317;
+}
+.dark #project-dialog #project-warning { color:#ffd2bd }
+#project-warning svg { margin-top:1px }
+#project-dialog #project-warning p { color:inherit; font-size:12.5px }
+#project-warning strong { display:block; font-size:13px; margin-bottom:3px }
+#project-export { width:100%; margin-top:9px }
+#help-dialog p+p { margin-top:12px }
+@media(max-height:700px) {
+  #panel-tabs button { height:39px }
+}

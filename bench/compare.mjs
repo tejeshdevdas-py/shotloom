@@ -1,11 +1,11 @@
-// Usage: node bench/compare.mjs path/to/v1.0.0.html [results.json]
+// Usage: node bench/compare.mjs path/to/v1.0.0.html path/to/v1.1.0.html [results.json]
 import { chromium } from 'playwright-core'
 import { writeFile, stat } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
-if (!process.argv[2]) throw new Error('Provide a local v1.0.0 HTML file for comparison')
-const urls=[pathToFileURL(process.argv[2]).href,new URL('../dist/Shotloom.html',import.meta.url).href]
+if (!process.argv[3]) throw new Error('Provide local v1.0.0 and v1.1.0 HTML files for comparison')
+const urls=process.argv.slice(2,4).map(file=>pathToFileURL(file).href)
 const browser=await chromium.launch({headless:true,
   ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})})
 async function run(url) {
@@ -88,5 +88,5 @@ try {
       medianFirstPreviewMs:median(rows,'start'),medianDragMs:median(rows,'drag'),samples:rows})
   }
   console.log(JSON.stringify(results,null,2))
-  if(process.argv[3]) await writeFile(process.argv[3],JSON.stringify(results,null,2)+'\n')
+  if(process.argv[4]) await writeFile(process.argv[4],JSON.stringify(results,null,2)+'\n')
 } finally { await browser.close() }

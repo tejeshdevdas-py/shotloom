@@ -3,6 +3,7 @@ import {
   rectangle, reorder, resizeMark, type Handle,
 } from './geometry.ts'
 import { bounds, hitTest, type Mark, type Point } from './marks.ts'
+import { inheritLayerName, makeLayers } from './layers.ts'
 import { clamp, type Project } from './model.ts'
 import { $, button, dialog, input, toast, tools, type Tool } from './ui.ts'
 import type { View } from './view.ts'
@@ -20,6 +21,7 @@ type Gesture = {
 
 function changeMark(project: Project, index: number, mark: Mark): Project {
   const marks = [...project.marks]
+  if (marks[index]) inheritLayerName(marks[index],mark)
   marks[index] = mark
   return { ...project, marks }
 }
@@ -39,6 +41,22 @@ export function editor(
   const textDialog = dialog('text-dialog')
   const toolButtons = document.querySelectorAll<HTMLElement>('[data-tool]')
   let stroke = 6, color = '#ff4c29', highlight = '#ffdc00', fontSize = 44
+
+  const renderLayers = makeLayers((index,action) => {
+    const mark = get().marks[index]
+    if (gesture || !mark) return false
+    if (action === 'delete') remove(index)
+    else if (action === 'up' || action === 'down') layer(index + (action === 'up' ? 1 : -1),index)
+    else {
+      if (selected !== index) choose('select',index)
+      if (action === 'edit' && (mark.kind === 'text' || mark.kind === 'number')) editText(mark)
+    }
+    return true
+  })
+
+  function syncLayers() {
+    renderLayers(get(),selected)
+  }
 
   function showSelection(mark?: Mark) {
     view.selectedMark = mark
@@ -78,6 +96,7 @@ export function editor(
     viewport.style.cursor = space || tool === 'hand' ? 'grab' : tool === 'select' ? 'default' :
       tool === 'text' ? 'text' : 'crosshair'
     showSelection(mark)
+    syncLayers()
     view.schedule()
   }
 
@@ -135,15 +154,16 @@ export function editor(
     view.reset()
     choose('select')
   }
-  function remove() {
-    if (selected < 0) return
+  function remove(index = selected) {
+    if (index < 0 || gesture) return
     const p = get()
-    const marks = p.marks.filter((_,i) => i !== selected)
-    selected = -1
+    const marks = p.marks.filter((_,i) => i !== index)
+    if (selected === index) selected = -1
+    else if (selected > index) selected--
     commit({...p, marks})
-    choose('select')
+    choose('select',selected)
   }
-  $('delete').onclick = remove
+  $('delete').onclick = () => remove()
 
   function duplicate() {
     const p = get(), mark = p.marks[selected]
@@ -152,10 +172,11 @@ export function editor(
     commit({ ...p, marks:[...p.marks,copy] })
     choose('select',p.marks.length)
   }
-  function layer(index: number) {
+  function layer(index: number, from = selected) {
     const p = get()
-    const marks = reorder(p.marks,selected,index)
+    const marks = reorder(p.marks,from,index)
     if (gesture || marks === p.marks) return
+    selected = index
     commit({ ...p,marks })
     choose('select',index)
   }
@@ -178,7 +199,11 @@ export function editor(
     text.focus()
     text.select()
   }
-  textDialog.onclose = () => { if (!textDialog.open) textAnchor = undefined }
+  textDialog.onclose = () => {
+    if (textDialog.open) return
+    textAnchor = undefined
+    text.value = ''
+  }
   $('edit-text').onclick = () => editText(get().marks[selected])
   $('apply-text').onclick = () => {
     if (!textAnchor || !text.value.trim()) { text.focus(); return }
@@ -253,6 +278,7 @@ export function editor(
       if (tool === 'number') {
         mark.text = nextNumber(p.marks)
         commit({...p, marks:[...p.marks,placeLabel(mark,p.crop)]})
+        syncLayers()
         return
       }
     }
@@ -353,6 +379,7 @@ export function editor(
 
   return {
     sync,
+    syncLayers,
     interrupt,
     get allowsZoom() {
       return (tool === 'select' || tool === 'hand') && (!gesture || gesture.mode === 'pan')
@@ -404,6 +431,7 @@ export function editor(
           if (moved !== current) {
             commit(changeMark(get(),selected,moved),'nudge'+editId)
             showSelection(moved)
+            syncLayers()
           }
           return true
         }

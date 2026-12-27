@@ -1,8 +1,38 @@
-# Shotloom 1.1 performance measurements
+# Shotloom performance measurements
+
+## Repeat PNG exports in 1.2
+
+Shotloom can now reuse an encoded image across visits to Export. Changing a title leaves the pixels alone. A change to the source, crop, marks or style invalidates the results immediately. The in-memory cache holds up to four files totaling at most 8,000,000 bytes. Images larger than that limit still benefit from sharing the size preview and the download within one dialog.
+
+[Measured distributions and build hashes](results/v1.2.0-repeat-exports.json) · [Benchmark](repeat-exports.mjs)
+
+| PNG preparation, median | Exports per build | 1.1.0 | 1.2.0 | 1.2.0 encoder calls |
+| --- | ---: | ---: | ---: | ---: |
+| First export | 10 | 64.25 ms | 61.5 ms | 10 |
+| Repeat, unchanged | 30 | 46.9 ms | 2.1 ms | 0 |
+| First export after an edit | 10 | 43.2 ms | 42.3 ms | 10 |
+| Repeat after that edit | 10 | 40.9 ms | 2.1 ms | 0 |
+
+Version 1.1.0 encoded every request. Version 1.2.0 skipped all 40 redundant encodes. The first export and the first one after an edit took similar times across builds. The standalone app grew from 513,617 to 543,312 bytes with the new panels, project format and export controls.
+
+The test ran in headless Chrome on Windows. It discarded a warm-up pair and alternated the build order for ten more pairs. Each page imported the same synthetic 1920 × 1080 screenshot, framed it with solid padding and exported a 2352 × 1512 PNG. Each run made three unchanged repeats, changed the padding color, exported again and repeated that export once.
+
+The timer starts when the script clicks Export and stops when the browser receives the encoded file at the download link. Clicking Download immediately bypasses the file-size preview delay. The test excludes user input time, saving to disk and verification of the bytes. Results depend on the machine, browser and image. The benchmark checks identical bytes for both builds and for unchanged repeats, and checks for a new encode and different bytes after each edit.
+
+Solid padding with no shadow or rounding isolates the encoder from small variations in browser rendering. In a separate spot check of the bundled gradient example, up to 13 of 8,530,704 channel values differed by one level between pages, including variation across runs of the same version. The repeat benchmark requires exact matches.
+
+Run this comparison from the repository root with Chrome and the development dependencies installed. Supply a local copy of [Shotloom 1.1.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.1.0/Shotloom.html).
+
+```sh
+npm run build
+node bench/repeat-exports.mjs /path/to/Shotloom-1.1.0.html
+```
+
+## Preview and startup in 1.1
 
 The editor changed in three places. It decodes a smaller built-in landscape, previews a cheaper shadow mask while keeping the export mask at full quality, and reuses the background beneath annotations. When a mark moves, the preview repaints overlapping layers as a group. Ink near the frame boundary triggers a full redraw to preserve the clipped edges.
 
-## Released build comparison
+### Released build comparison
 
 | Measurement | 1.0.0 | 1.1.0 | Change |
 | --- | ---: | ---: | ---: |
@@ -16,11 +46,11 @@ These measurements come from one Windows machine running headless Chrome 159 at 
 
 The drag measurement isolates drawing work. It excludes display refresh intervals, and forced pixel reads can be especially expensive on some machines. These numbers cannot predict interactive frame rates on other hardware. The separate [renderer comparison](results/preview.json) measures a different workload with multiple annotations and CPU-oriented surfaces.
 
-## 264 optimization iterations
+### 264 optimization iterations
 
 An iteration evaluated one distinct candidate against a reference and recorded whether it met a quality threshold. Baselines, repeated timings, the six final shadow rechecks and correctness checks are excluded from the count.
 
-### 144 alternate encodings
+#### 144 alternate encodings
 
 [Encoding log](results/image.csv) · [Search script](assets.cjs) · [Original image](fixtures/landscape.png)
 
@@ -28,7 +58,7 @@ The experiment varied WebP quality, encoder effort, preset, and chroma subsampli
 
 The quality checks compare each decoded image with the source PNG using an 8 × 8 block luma similarity measure at two resolutions and a color error limit. The minimum similarities were 0.975 at 1440 × 810 and 0.988 at 768 × 432, with RGB root mean square error at most 6 on a 0–255 scale. **Candidate 86** scored 0.982958, 0.988159 and 4.8085 respectively, reducing the sample from 432,896 to 252,048 bytes. These limits apply only to the sample artwork. User screenshots follow the chosen export settings.
 
-### 120 preview shadow configurations
+#### 120 preview shadow configurations
 
 [Shadow log](results/shadow.csv) · [Search script](shadows.mjs)
 
@@ -36,17 +66,16 @@ The test varied the maximum mask edge and shadow margin in 120 combinations. Eac
 
 The six fastest qualifying configurations ran again for 11 batches each. Rows 121–126 in the log are these rechecks. The selected 480-pixel mask with 15% margin took a median 7.1 ms for four fixtures, compared with 8.2 ms for the 1200-pixel mask. Its maximum color error was 6 levels. The exported image continues to use the 1200-pixel mask and 19% margin.
 
-## Correctness checks
+### Correctness checks
 
 The [preview check](preview.mjs) compares 129 edits against full redraws at the same shadow settings, including glass, solid and transparent compositions. The recorded run differed on 104 of 111,800,000 channel values, by at most one level. The [redaction tests](../tests/redaction.mjs) separately require exact equality between decoded exports when only concealed source pixels change.
 
-## Reproduce
+### Reproduce the 1.1 experiments
 
-Run from the repository root after installing the development dependencies and Chrome. Use a local copy of [Shotloom 1.0.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.0.0/Shotloom.html) for the comparison.
+Use local copies of [Shotloom 1.0.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.0.0/Shotloom.html) and [Shotloom 1.1.0](https://github.com/tejeshdevdas-py/shotloom/releases/download/v1.1.0/Shotloom.html) for the historical comparison.
 
 ```sh
-npm run build
-node bench/compare.mjs /path/to/Shotloom-1.0.0.html
+node bench/compare.mjs /path/to/Shotloom-1.0.0.html /path/to/Shotloom-1.1.0.html
 node bench/preview.mjs
 node bench/shadows.mjs
 ```

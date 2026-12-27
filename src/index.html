@@ -28,10 +28,11 @@
       <button id="redo" data-tip="Redo · Ctrl Shift Z" aria-label="Redo" disabled><i data-i="redo"></i></button>
     </div>
     <div class="divider"></div>
-    <button class="btn" id="import" data-tip="Open image · Ctrl O" aria-label="Open image"><i data-i="open"></i><span>Open image</span></button>
+    <button class="btn" id="import" data-tip="Open image or project · Ctrl O" aria-label="Open image or project"><i data-i="folder"></i><span>Open</span></button>
+    <button class="btn" id="save-project" data-tip="Save project · Ctrl Shift S" aria-label="Save project"><i data-i="save"></i><span>Save project</span></button>
     <button class="btn" id="copy" data-tip="Copy PNG · Ctrl Shift C" aria-label="Copy image"><i data-i="copy"></i><span>Copy</span></button>
     <button class="btn primary" id="export" aria-label="Export"><i data-i="download"></i>Export</button>
-    <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+    <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,.shotloom" hidden>
     <input type="file" id="background-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
   </header>
 
@@ -70,9 +71,15 @@
         </div>
         <output id="dimensions"></output>
       </div>
-      <div id="drop" hidden><i data-i="open"></i>Drop an image to open it</div>
+      <div id="drop" hidden><i data-i="folder"></i>Drop an image or project</div>
     </section>
-    <aside aria-label="Appearance">
+    <aside aria-label="Editor settings">
+      <div id="panel-tabs" role="tablist" aria-label="Editor panels">
+        <button id="appearance-tab" role="tab" aria-selected="true" aria-controls="appearance-panel">Appearance</button>
+        <button id="layers-tab" role="tab" aria-selected="false" aria-controls="layers-panel" tabindex="-1">Layers <span id="layer-count">0</span></button>
+        <button id="history-tab" role="tab" aria-selected="false" aria-controls="history-panel" tabindex="-1">History</button>
+      </div>
+      <div id="appearance-panel" role="tabpanel" aria-labelledby="appearance-tab">
       <section>
         <div class="row heading"><h2><i data-i="palette"></i>Background</h2><button id="shuffle" data-tip="Random gradient" aria-label="Random gradient"><i data-i="shuffle"></i></button></div>
         <div class="segment" id="background" role="group" aria-label="Background type">
@@ -114,15 +121,39 @@
         <div class="row heading"><h2><i data-i="bookmark"></i>Saved styles</h2><button id="save-style" aria-label="Save style" data-tip="Save current style"><i data-i="plus"></i></button></div>
         <div id="styles"></div>
       </section>
+      </div>
+      <div id="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden>
+        <div id="layers" class="layer-list"></div>
+      </div>
+      <div id="history-panel" role="tabpanel" aria-labelledby="history-tab" hidden>
+        <div class="row heading"><h2>Edit history</h2><span>This tab only</span></div>
+        <ol id="snapshots" aria-label="Recent edits"></ol>
+        <p>Choose a step to revisit it. Editing from an earlier step replaces the steps that follow.</p>
+      </div>
     </aside>
   </main>
 
+  <dialog id="project-dialog" aria-labelledby="project-heading" aria-describedby="project-warning">
+    <div class="row heading"><h2 id="project-heading">Save editable project</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
+    <label class="field">Project name<input id="project-title" maxlength="80" spellcheck="false" autocomplete="off"></label>
+    <p>Reopen the .shotloom file to edit the image, layers and appearance. Undo history stays in this tab.</p>
+    <div id="project-warning">
+      <i data-i="private"></i><p><strong>Keep this file private</strong>It contains the original image, including cropped areas and anything hidden by redactions. Export a flat image for sharing.</p>
+    </div>
+    <button id="project-download" class="btn primary"><i data-i="save"></i><span>Download project</span></button>
+    <button id="project-export" class="btn">Export image instead</button>
+  </dialog>
   <dialog id="export-dialog" aria-labelledby="export-heading">
     <div class="row heading"><h2 id="export-heading">Export image</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
     <label class="field">File name<input id="export-title" maxlength="80" spellcheck="false"></label>
     <div class="row formats">
       <label class="field">Format<select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
-      <label class="field">Scale<select id="scale"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+      <label class="field">Scale<select id="scale"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="custom">Custom</option></select></label>
+    </div>
+    <div id="custom-size" hidden>
+      <label>Width<input id="pixel-width" type="number" min="1" max="16384" inputmode="numeric"></label>
+      <span aria-hidden="true">×</span>
+      <label>Height<input id="pixel-height" type="number" min="1" max="16384" inputmode="numeric"></label>
     </div>
     <label id="quality-wrap" class="field" hidden>
       <span class="row">Quality<output id="quality-value" for="quality">95%</output></span>
@@ -146,7 +177,8 @@
     <div class="row heading"><h2 id="help-heading">Using Shotloom</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
     <p>Drop, paste, or open a screenshot. Drag to draw or crop. Select a mark to move it or drag its handles to resize it. Double-click text or a number to edit it.</p>
     <dl id="shortcuts"></dl>
-    <p>Images stay in this tab. Undo can restore a recent image. Export before closing to keep your edits.</p>
+    <p>Open Layers to select overlapping marks. Choose a step in History to revisit a recent edit.</p>
+    <p>Save a private .shotloom project to resume later. It includes the original pixels behind crops and redactions. Use Export to share a flat image.</p>
   </dialog>
   <div id="toast" hidden role="status" aria-live="polite"></div><div id="tip" hidden role="tooltip"></div>
   <script>/* script */</script>

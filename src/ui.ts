@@ -3,7 +3,7 @@ import {
   Pencil, Type, Highlighter, EyeOff, Undo2, Redo2, ImagePlus, Copy,
   Download, Keyboard, Minus, Plus, Scan, Trash2, Check, Palette, Shuffle,
   SquareDashed, RotateCcw, RectangleHorizontal, ChevronDown, PanelTop, Link2, X,
-  Bookmark, BringToFront, SendToBack, CopyPlus, Moon, Sun, PanelRight, Eraser,
+  Bookmark, BringToFront, SendToBack, CopyPlus, Moon, Sun, PanelRight, Eraser, Save, FolderOpen, LockKeyhole,
 } from 'lucide'
 import type { MarkKind } from './marks.ts'
 
@@ -21,6 +21,7 @@ const icons = {
   ratio:RectangleHorizontal, down:ChevronDown, window:PanelTop, link:Link2, x:X,
   bookmark:Bookmark, duplicate:CopyPlus, front:BringToFront, back:SendToBack,
   moon:Moon, sun:Sun, panel:PanelRight, plain:Eraser,
+  save:Save, folder:FolderOpen, private:LockKeyhole,
   number: [...Circle, ['path', {d:'M10 10l2-2v8'}]] as typeof Circle,
 }
 export const tools: Record<Tool,[label:string, shortcut:string]> = {
@@ -128,6 +129,7 @@ export function setupUI() {
   for (const [label, keys] of [
     ['Open / Paste', modifier+' O / V'],['Undo / Redo',modifier+' Z / ⇧ Z'],
     ['Copy / Export',modifier+' ⇧ C / '+modifier+' S'],
+    ['Save editable project',modifier+' ⇧ S'],
     ['Select / Pan / Crop','V / H / C'],['Arrow / Rectangle / Ellipse','A / R / O'],
     ['Draw / Highlight / Text','P / M / T'],['Number / Redact','N / B'],
     ['Pan temporarily','Space + drag'],['Fit / Actual size','0 / 1'],['Delete selected','Del'],

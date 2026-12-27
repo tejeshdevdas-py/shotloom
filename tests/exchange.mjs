@@ -217,6 +217,9 @@ async function exportsAndCaching(page) {
 }
 
 async function races(page) {
+  // Use fresh artwork so the previously downloaded bytes cannot satisfy the
+  // request before the instrumented encoder gets a chance to pause.
+  await page.evaluate(() => { test.project = { ...test.project, marks: [] } })
   await fault(page, 'hold')
   await open(page)
   await page.waitForFunction(() => !!test.resume)
@@ -244,6 +247,7 @@ async function races(page) {
   assert.equal(await page.locator('#export-dialog').isVisible(), true)
   assert.match(await page.locator('#export-size').textContent(), /680 × 400 px/)
   await page.keyboard.press('Escape')
+  await page.evaluate(() => { test.project = { ...test.project, marks: [] } })
   await fault(page, 'hold')
   await open(page)
   await page.waitForFunction(() => !!test.resume)
@@ -263,6 +267,7 @@ async function errorsAndBounds(page) {
     ['fallback', /cannot export JPEG/], ['empty', /Could not encode JPEG/],
     ['throw', /blocked this image/], ['null', /Could not encode JPEG/],
   ]) {
+    await page.evaluate(() => { test.project = { ...test.project, marks: [] } })
     await fault(page, mode)
     await open(page)
     await page.waitForFunction(() => document.querySelector('#download-label').textContent === 'Retry download')
