@@ -1,0 +1,125 @@
+import { editor } from './editor.ts'
+import { connectFiles } from './exchange.ts'
+import { makeInspector } from './inspector.ts'
+import { History, project, type Project } from './model.ts'
+import { makeSample } from './sample.ts'
+import { $, button, input, setupUI, toast } from './ui.ts'
+import { View } from './view.ts'
+
+function start(initial: Project) {
+  const history = new History(initial)
+  let group: string | undefined
+  const get = () => history.state
+  const view = new View(initial)
+  const title = input('title')
+  const edits = editor(view,get,commit)
+  const inspect = makeInspector(get,(patch,key) => {
+    const p = get()
+    if (Object.entries(patch).every(([k,v]) => p.style[k as keyof typeof p.style] === v)) return
+    commit({...p,style:{...p.style,...patch}}, key)
+  },toast)
+
+  function sync() {
+    const p = get()
+    if (document.activeElement !== title) title.value = p.title
+    title.style.width = Math.ceil(measure.measureText(title.value).width) + 10 + 'px'
+    button('undo').disabled = history.past.length === 0
+    button('redo').disabled = history.future.length === 0
+    inspect()
+    view.project = p
+    view.schedule()
+  }
+
+  function commit(next: Project, key?: string) {
+    if (key && key === group) history.state = next
+    else history.record(next)
+    group = key
+    sync()
+  }
+  function travel(action: 'undo'|'redo') {
+    group = undefined
+    const previous = get()
+    history[action]()
+    const changed = previous.source !== get().source
+    if (changed || previous.crop !== get().crop) view.reset()
+    edits.reset(changed)
+    sync()
+  }
+  $('undo').onclick = () => travel('undo')
+  $('redo').onclick = () => travel('redo')
+  const measure = document.createElement('canvas').getContext('2d')!
+  measure.font = '510 14px "Inter Variable", sans-serif'
+  title.oninput = () => {
+    title.style.width = Math.max(50, Math.ceil(measure.measureText(title.value).width) + 10) + 'px'
+  }
+  title.onfocus = () => title.select()
+  title.onblur = () => {
+    const next = title.value.trim() || get().title
+    if (next !== get().title) commit({...get(),title:next})
+    else sync()
+  }
+  title.onkeydown = e => {
+    if (e.key === 'Escape') title.value = get().title
+    if (e.key === 'Enter' || e.key === 'Escape') title.blur()
+  }
+
+  // A live drag is a preview until pointerup. Never export the previous state
+  // while a user is still drawing, especially during a redaction.
+  for (const id of ['copy', 'export', 'import']) {
+    $(id).addEventListener('click', event => {
+      if (!edits.busy) return
+      event.stopImmediatePropagation()
+      event.preventDefault()
+      toast('Finish the current edit first.')
+    },true)
+  }
+  connectFiles(get,next => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    history.record(next)
+    group = undefined
+    edits.reset(true)
+    view.reset()
+    sync()
+  },toast)
+
+  document.addEventListener('keydown',e => {
+    if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return
+    const target = e.target as HTMLElement
+    const key = e.key.toLowerCase()
+    const command = e.ctrlKey || e.metaKey
+    if (e.altKey) return
+    if (target.matches('input:not([type=range]):not([type=color]),textarea,select')) {
+      if (!command || !['s','o'].includes(key)) return
+      target.blur()
+    }
+    if (command) {
+      if (key === 'z') travel(e.shiftKey ? 'redo' : 'undo')
+      else if (key === 'y') travel('redo')
+      else if (key === 'o') $('import').click()
+      else if (key === 's') $('export').click()
+      else if (key === 'c' && e.shiftKey) $('copy').click()
+      else return
+    } else {
+      if (target.matches('input[type=range]') && key.startsWith('arrow')) return
+      if (target.closest('button') && ['enter',' '].includes(key)) return
+      if (key === '?') $('help').click()
+      else if (key === '+' || key === '=') $('plus').click()
+      else if (key === '-') $('minus').click()
+      else if (key === '0') $('fit').click()
+      else if (key === '1') $('zoom').click()
+      else if (!edits.key(e)) return
+    }
+    e.preventDefault()
+  })
+  document.addEventListener('keyup',e => { if (e.code === 'Space') edits.release() })
+  window.addEventListener('blur',edits.release)
+  edits.reset(true)
+  sync()
+}
+
+setupUI()
+makeSample().then(source => start(project(source,'Dolomites',true)))
+  .catch(error => {
+    console.error(error)
+    toast('Could not start Shotloom. Please reload in a modern browser.')
+  })

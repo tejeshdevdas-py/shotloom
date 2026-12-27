@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Style, annotate and redact screenshots offline in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fa572c'/%3E%3Cpath d='M6 17 17 6h9L15 17Zm0 9 11-11h9L15 26Z' fill='white'/%3E%3C/svg%3E">
+  <title>Shotloom — Screenshot editor</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+        <defs><linearGradient id="orange" x2=".95" y2="1"><stop stop-color="#ff8546"/><stop offset="1" stop-color="#f33d17"/></linearGradient></defs>
+        <rect width="36" height="36" rx="10" fill="url(#orange)"/>
+        <path d="M6.5 18.3 16.8 8a3.4 3.4 0 0 1 2.4-1h10.3L19.2 17.3a3.4 3.4 0 0 1-2.4 1Zm0 10.7 10.3-10.3a3.4 3.4 0 0 1 2.4-1h10.3L19.2 28a3.4 3.4 0 0 1-2.4 1Z" fill="#fff"/>
+      </svg><span>Shotloom</span>
+    </div>
+    <div class="divider"></div>
+    <label class="filename"><input id="title" value="Dolomites" aria-label="File name" maxlength="80" spellcheck="false"><i data-i="pencil"></i></label>
+    <div class="spacer"></div>
+    <div class="history">
+      <button id="undo" data-tip="Undo · Ctrl Z" aria-label="Undo" disabled><i data-i="undo"></i></button>
+      <button id="redo" data-tip="Redo · Ctrl Shift Z" aria-label="Redo" disabled><i data-i="redo"></i></button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn" id="import" data-tip="Open image · Ctrl O" aria-label="Open image"><i data-i="open"></i><span>Open image</span></button>
+    <button class="btn" id="copy" data-tip="Copy PNG · Ctrl Shift C" aria-label="Copy image"><i data-i="copy"></i><span>Copy</span></button>
+    <button class="btn primary" id="export" aria-label="Export"><i data-i="download"></i>Export</button>
+    <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+    <input type="file" id="background-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+  </header>
+
+  <main>
+    <section id="workspace" aria-label="Screenshot workspace">
+      <div id="viewport">
+        <div id="paper">
+          <canvas id="art" role="img" aria-label="Framed screenshot preview"></canvas>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <div id="tools" class="floating" role="toolbar" aria-label="Editing tools"></div>
+      <div id="options" class="floating" hidden>
+        <span id="tool-name"></span>
+        <label id="ink-wrap" class="picker" title="Ink color"><input type="color" id="ink" aria-label="Ink color" value="#ff542e"></label>
+        <input type="range" id="weight" min="1" max="18" value="6" aria-label="Stroke width">
+        <button id="edit-text" data-tip="Edit text" aria-label="Edit text"><i data-i="type"></i></button>
+        <button id="delete" data-tip="Delete · Del" aria-label="Delete annotation"><i data-i="trash"></i></button>
+        <button id="uncrop">Restore full image</button>
+        <button id="done" aria-label="Done" data-tip="Done · Esc"><i data-i="check"></i></button>
+      </div>
+      <div class="bottom">
+        <button class="floating help" id="help" aria-label="Keyboard shortcuts and help" data-tip="Shortcuts · ?"><i data-i="keyboard"></i></button>
+        <div class="floating zoom">
+          <button id="minus" data-tip="Zoom out · −" aria-label="Zoom out"><i data-i="minus"></i></button>
+          <button id="zoom" data-tip="Actual size · 1" aria-label="Actual size">100%</button>
+          <button id="plus" data-tip="Zoom in · +" aria-label="Zoom in"><i data-i="plus"></i></button>
+          <div class="divider"></div>
+          <button id="fit" data-tip="Fit to view · 0" aria-label="Fit to view"><i data-i="fit"></i></button>
+        </div>
+        <output id="dimensions"></output>
+      </div>
+      <div id="drop" hidden><i data-i="open"></i>Drop an image to open it</div>
+    </section>
+    <aside aria-label="Appearance">
+      <section>
+        <div class="row heading"><h2><i data-i="palette"></i>Background</h2><button id="shuffle" data-tip="Random gradient" aria-label="Random gradient"><i data-i="shuffle"></i></button></div>
+        <div class="segment" id="background" role="group" aria-label="Background type">
+          <button data-bg="gradient">Gradient</button><button data-bg="solid">Solid</button><button data-bg="image">Image</button><button data-bg="transparent" aria-label="Transparent" data-tip="Transparent"><span class="checkers"></span></button>
+        </div>
+        <div id="gradients" class="swatches"></div>
+        <div id="solid" hidden>
+          <div class="row"><label for="color">Custom color</label><input id="color" type="color" aria-label="Background color"></div>
+          <div class="swatches" id="colors"></div>
+        </div>
+        <button class="btn" id="choose-photo" hidden><i data-i="open"></i>Choose background</button>
+      </section>
+      <section>
+        <div class="row heading"><h2><i data-i="canvas"></i>Canvas</h2><button id="reset" data-tip="Reset appearance" aria-label="Reset appearance"><i data-i="reset"></i></button></div>
+        <label class="row" for="ratio">Aspect ratio
+          <span class="select"><i data-i="ratio"></i><select id="ratio">
+            <option value="0">Auto</option><option value="1">1 : 1</option><option value="1.7777777777777777">16 : 9</option>
+            <option value="1.3333333333333333">4 : 3</option><option value="1.5">3 : 2</option><option value=".8">4 : 5</option><option value=".5625">9 : 16</option>
+          </select><i data-i="down"></i></span>
+        </label>
+        <div id="sliders"></div>
+      </section>
+      <section id="frame-section">
+        <div class="row heading"><h2><i data-i="window"></i>Window frame</h2><button id="frame" role="switch" aria-label="Window frame"></button></div>
+        <div id="frame-controls">
+          <div id="frames" role="group" aria-label="Window style">
+            <button data-frame="light"><span class="mini-window"><em></em></span>Light</button>
+            <button data-frame="dark"><span class="mini-window"><em></em></span>Dark</button>
+            <button data-frame="glass"><span class="mini-window"><em></em></span>Glass</button>
+          </div>
+          <label class="url"><i data-i="link"></i><input id="address" maxlength="100" aria-label="Address bar text" placeholder="Address bar text" spellcheck="false"></label>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="export-dialog" aria-labelledby="export-heading">
+    <div class="row heading"><h2 id="export-heading">Export image</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
+    <label class="field">File name<input id="export-title" maxlength="80" spellcheck="false"></label>
+    <div class="row formats">
+      <label class="field">Format<select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
+      <label class="field">Scale<select id="scale"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+    </div>
+    <p id="export-size"></p>
+    <button id="download" class="btn primary"><i data-i="download"></i>Download</button>
+  </dialog>
+  <dialog id="text-dialog" aria-labelledby="text-heading">
+    <div class="row heading"><h2 id="text-heading">Text annotation</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
+    <textarea id="annotation" rows="3" placeholder="Enter text" aria-label="Annotation" maxlength="1000"></textarea>
+    <button id="apply-text" class="btn primary">Apply text</button>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-heading">
+    <div class="row heading"><h2 id="help-heading">Using Shotloom</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
+    <p>Drop, paste, or open a screenshot. Drag on the image to draw or crop. Click to add text or a number. Select a mark to move, restyle, or delete it.</p>
+    <dl id="shortcuts"></dl>
+    <p>Images stay in this tab. Undo can restore a recent image. Export before closing to keep your edits.</p>
+  </dialog>
+  <div id="toast" hidden role="status" aria-live="polite"></div><div id="tip" hidden role="tooltip"></div>
+  <script>/* script */</script>
+  <!-- notices -->
+</body>
+</html>
