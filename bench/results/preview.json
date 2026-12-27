@@ -1,0 +1,74 @@
+{
+  "accuracy": {
+    "checks": 129,
+    "changed": 104,
+    "channels": 111800000,
+    "maxError": 1
+  },
+  "benchmarks": [
+    {
+      "source": [
+        1440,
+        810
+      ],
+      "previewWidth": 960,
+      "frames": 48,
+      "full": [
+        35.5,
+        34.7,
+        55,
+        43.3,
+        54.4,
+        47.1,
+        45.7,
+        51.4,
+        33.9
+      ],
+      "incremental": [
+        23.8,
+        28.1,
+        23.5,
+        27,
+        25.8,
+        24.8,
+        24,
+        20,
+        23.5
+      ],
+      "medianFullMs": 45.7,
+      "medianIncrementalMs": 24
+    },
+    {
+      "source": [
+        3840,
+        2160
+      ],
+      "previewWidth": 960,
+      "frames": 48,
+      "full": [
+        105.8,
+        38.3,
+        37.3,
+        42.3,
+        35.9,
+        37.2,
+        38.8,
+        42.6,
+        64.7
+      ],
+      "incremental": [
+        25.6,
+        34.5,
+        25.7,
+        42.1,
+        38.1,
+        26.2,
+        32.5,
+        26.9,
+        30.3
+      ],
+      "medianFullMs": 38.8,
+      "medianIncrementalMs": 30.3
+    }
+  ]
+}

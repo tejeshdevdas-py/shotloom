@@ -54,20 +54,22 @@ function drawCrop(ctx: Surface, source: Source, { x, y, w, h }: Box, left: numbe
 
 // A blurred silhouette needs far fewer pixels than the screenshot. Keeping it in
 // source space lets us reuse it during annotation, resizing and export.
-let shadow: { source: Source, key: string, canvas: HTMLCanvasElement, margin: number } | undefined
+export type ShadowOptions = { edge:number, padding:number }
+const outputShadow: ShadowOptions = { edge:1200, padding:.19 }
+let shadow: { source: WeakRef<Source>, key: string, canvas: HTMLCanvasElement, margin: number } | undefined
 
-function dropShadow(ctx: Surface, project: Project, x: number, top: number, bar: number) {
+function dropShadow(ctx: Surface, project: Project, x: number, top: number, bar: number, options:ShadowOptions) {
   const { source, style, crop } = project
   const { w, h } = crop
   const intensity = clamp(style.shadow / 100, 0, 1)
   if (!intensity) return
-  const key = [crop.x, crop.y, w, h, bar, style.radius, intensity].join('/')
-  if (!shadow || shadow.source !== source || shadow.key !== key) {
-    const scale = Math.min(1, 1200 / Math.max(w, h + bar))
+  const key = [crop.x, crop.y, w, h, bar, style.radius, intensity, options.edge, options.padding].join('/')
+  if (!shadow || shadow.source.deref() !== source || shadow.key !== key) {
+    const scale = Math.min(1, options.edge / Math.max(w, h + bar))
     const width = Math.max(1, Math.round(w * scale))
     const height = Math.max(1, Math.round((h + bar) * scale))
     const unit = Math.min(width, height * 1.6)
-    const inset = Math.ceil(unit * .19)
+    const inset = Math.ceil(unit * options.padding)
     const mask = layer(width, height)
     mask.scale(width / w, height / (h + bar))
     mask.clip(rounded(0, 0, w, h + bar, style.radius))
@@ -86,7 +88,8 @@ function dropShadow(ctx: Surface, project: Project, x: number, top: number, bar:
     }
     cast(.025 + .052 * intensity, .012 + .043 * intensity, .55)
     cast(.012, .006, .28)
-    shadow = { source, key, canvas: blur.canvas, margin: inset / scale }
+    shadow = { source: new WeakRef(source), key, canvas: blur.canvas, margin: inset / scale }
+    mask.canvas.width = mask.canvas.height = 0
   }
   const { canvas, margin } = shadow
   ctx.drawImage(canvas, x - margin, top - margin, w + margin * 2, h + bar + margin * 2)
@@ -165,7 +168,8 @@ function browserBar(ctx: Surface, style: Style, x: number, top: number, w: numbe
 }
 
 /** Render the same composition at preview or export resolution, without editor overlays. */
-export function paint(canvas: HTMLCanvasElement, project: Project, scale: number, whiteMatte = false): void {
+export function paint(canvas: HTMLCanvasElement, project: Project, scale: number, whiteMatte = false,
+  shadowOptions:ShadowOptions = outputShadow): void {
   const { width, height, x, y, bar } = layout(project)
   const { source, style, crop, marks } = project
   const outputW = Math.max(1, Math.round(width * scale))
@@ -186,7 +190,7 @@ export function paint(canvas: HTMLCanvasElement, project: Project, scale: number
     background(ctx, style)
 
     ctx.scale(outputW / width, outputH / height)
-    dropShadow(ctx, project, x, y - bar, bar)
+    dropShadow(ctx, project, x, y - bar, bar, shadowOptions)
     ctx.clip(rounded(x, y - bar, crop.w, crop.h + bar, style.radius))
     if (bar) browserBar(ctx, style, x, y - bar, crop.w, bar)
     drawCrop(ctx, source, crop, x, y)

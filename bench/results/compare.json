@@ -1,0 +1,102 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": [
+    1440,
+    900
+  ],
+  "source": [
+    3840,
+    2160
+  ],
+  "updates": 48,
+  "results": [
+    {
+      "version": "1.0.0",
+      "bytes": 721577,
+      "medianFirstPreviewMs": 110.9,
+      "medianDragMs": 1696.7,
+      "samples": [
+        {
+          "start": 96.3,
+          "drag": 1618
+        },
+        {
+          "start": 134.5,
+          "drag": 1844
+        },
+        {
+          "start": 112.6,
+          "drag": 1643.2
+        },
+        {
+          "start": 126.1,
+          "drag": 1613.5
+        },
+        {
+          "start": 110.9,
+          "drag": 1702.8
+        },
+        {
+          "start": 108.8,
+          "drag": 1595.8
+        },
+        {
+          "start": 96.2,
+          "drag": 1696.7
+        },
+        {
+          "start": 111.4,
+          "drag": 1711.3
+        },
+        {
+          "start": 103,
+          "drag": 1730.1
+        }
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "bytes": 513617,
+      "medianFirstPreviewMs": 91.9,
+      "medianDragMs": 94.4,
+      "samples": [
+        {
+          "start": 83.7,
+          "drag": 61.5
+        },
+        {
+          "start": 97.6,
+          "drag": 94.4
+        },
+        {
+          "start": 94.1,
+          "drag": 95.7
+        },
+        {
+          "start": 94.3,
+          "drag": 82.5
+        },
+        {
+          "start": 88.1,
+          "drag": 86.8
+        },
+        {
+          "start": 90.7,
+          "drag": 107.1
+        },
+        {
+          "start": 86,
+          "drag": 71.5
+        },
+        {
+          "start": 106.9,
+          "drag": 192.5
+        },
+        {
+          "start": 91.9,
+          "drag": 113
+        }
+      ]
+    }
+  ]
+}

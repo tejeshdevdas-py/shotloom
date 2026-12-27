@@ -3,6 +3,7 @@ import {
   Pencil, Type, Highlighter, EyeOff, Undo2, Redo2, ImagePlus, Copy,
   Download, Keyboard, Minus, Plus, Scan, Trash2, Check, Palette, Shuffle,
   SquareDashed, RotateCcw, RectangleHorizontal, ChevronDown, PanelTop, Link2, X,
+  Bookmark, BringToFront, SendToBack, CopyPlus, Moon, Sun, PanelRight, Eraser,
 } from 'lucide'
 import type { MarkKind } from './marks.ts'
 
@@ -18,6 +19,8 @@ const icons = {
   open:ImagePlus, copy:Copy, download:Download, keyboard:Keyboard, minus:Minus, plus:Plus, fit:Scan,
   trash:Trash2, check:Check, palette:Palette, shuffle:Shuffle, canvas:SquareDashed, reset:RotateCcw,
   ratio:RectangleHorizontal, down:ChevronDown, window:PanelTop, link:Link2, x:X,
+  bookmark:Bookmark, duplicate:CopyPlus, front:BringToFront, back:SendToBack,
+  moon:Moon, sun:Sun, panel:PanelRight, plain:Eraser,
   number: [...Circle, ['path', {d:'M10 10l2-2v8'}]] as typeof Circle,
 }
 export const tools: Record<Tool,[label:string, shortcut:string]> = {
@@ -72,7 +75,7 @@ function tooltips() {
     }, last && performance.now()-last < 260 ? 10 : 450)
   })
   document.addEventListener('pointerout', e => {
-    if (!(e.target as Element).closest('[data-tip]')?.contains(e.relatedTarget as Node)) hide()
+    if (!(e.target instanceof Element) || !e.target.closest('[data-tip]')?.contains(e.relatedTarget as Node)) hide()
   })
   document.addEventListener('pointerdown', hide)
   document.addEventListener('keydown', hide)
@@ -85,6 +88,28 @@ export function setupUI() {
   document.querySelectorAll<HTMLElement>('[data-i]').forEach(node => {
     node.replaceWith(icon(node.dataset.i as keyof typeof icons))
   })
+  const theme = $('theme')
+  function applyTheme(dark:boolean) {
+    document.documentElement.classList.toggle('dark',dark)
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark ? '#202126' : '#ffffff')
+    theme.setAttribute('aria-pressed',String(dark))
+    theme.dataset.tip = dark ? 'Light mode' : 'Dark mode'
+    theme.replaceChildren(icon(dark?'sun':'moon'))
+  }
+  try { applyTheme(localStorage.getItem('shotloom.theme') === 'dark') } catch { applyTheme(false) }
+  theme.onclick = () => {
+    const dark = !document.documentElement.classList.contains('dark')
+    applyTheme(dark)
+    try { localStorage.setItem('shotloom.theme',dark?'dark':'light') } catch { /* Tab-only setting. */ }
+  }
+  const focus = $('focus-mode')
+  focus.onclick = () => {
+    const hidden = document.body.classList.toggle('focused')
+    focus.setAttribute('aria-pressed',String(hidden))
+    focus.dataset.tip = (hidden?'Show':'Hide') + ' settings · F'
+    focus.setAttribute('aria-label',(hidden?'Show':'Hide') + ' settings')
+    document.querySelector('aside')!.hidden = hidden
+  }
   for (const [tool, [label, key]] of Object.entries(tools)) {
     if (['arrow','redact'].includes(tool)) {
       const divider = document.createElement('span')
@@ -106,6 +131,9 @@ export function setupUI() {
     ['Select / Pan / Crop','V / H / C'],['Arrow / Rectangle / Ellipse','A / R / O'],
     ['Draw / Highlight / Text','P / M / T'],['Number / Redact','N / B'],
     ['Pan temporarily','Space + drag'],['Fit / Actual size','0 / 1'],['Delete selected','Del'],
+    ['Constrain shape or angle','Shift + drag'],['Duplicate',modifier+' D'],
+    ['Move layer down / up','[ / ]'],['Send to back / front','Shift + [ / ]'],
+    ['Edit text or number','Enter'],['Show or hide settings','F'],
     ['Cancel / Deselect','Esc'],
   ]) {
     const dt = document.createElement('dt'), dd = document.createElement('dd')

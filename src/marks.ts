@@ -77,8 +77,7 @@ function textBox(mark: Mark, start: Point): Box {
   return { ...start, w, h: rows.length * mark.size * leading }
 }
 
-/** Axis-aligned extent of the ink, including stroke and arrowhead. */
-export function bounds(mark: Mark): Box {
+function measure(mark: Mark): Box {
   const { points, size, kind } = mark
   const a = points[0], b = points[points.length - 1]!
   if (!a) return { x: 0, y: 0, w: 0, h: 0 }
@@ -96,17 +95,35 @@ export function bounds(mark: Mark): Box {
   }
 }
 
-function segmentDistance(p: Point, a: Point, b: Point): number {
+// A committed mark is immutable. New edits get a new identity, and evicted
+// undo entries release their measurements and paths with the mark itself.
+const extents = new WeakMap<Mark, Box>()
+const paths = new WeakMap<Mark, Path2D>()
+
+/** Axis-aligned extent of the ink, including stroke and arrowhead. */
+export function bounds(mark: Mark): Box {
+  let box = extents.get(mark)
+  if (!box) {
+    box = measure(mark)
+    extents.set(mark,box)
+  }
+  return box
+}
+
+function nearSegment(p: Point, a: Point, b: Point, radius: number): boolean {
+  if (p.x < Math.min(a.x,b.x) - radius || p.x > Math.max(a.x,b.x) + radius ||
+      p.y < Math.min(a.y,b.y) - radius || p.y > Math.max(a.y,b.y) + radius) return false
   const dx = b.x - a.x, dy = b.y - a.y
   const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)
   const u = Math.max(0, Math.min(1, t))
-  return Math.hypot(p.x - a.x - u * dx, p.y - a.y - u * dy)
+  const x = p.x - a.x - u * dx, y = p.y - a.y - u * dy
+  return x*x + y*y <= radius*radius
 }
 
 function hitsPolygon(p: Point, polygon: Point[], tolerance: number): boolean {
   let inside = false, prev = polygon[polygon.length - 1]!
   for (const next of polygon) {
-    if (segmentDistance(p, prev, next) <= tolerance) return true
+    if (nearSegment(p,prev,next,tolerance)) return true
     if ((prev.y > p.y) !== (next.y > p.y) &&
       p.x < prev.x + (next.x - prev.x) * (p.y - prev.y) / (next.y - prev.y)) inside = !inside
     prev = next
@@ -120,11 +137,15 @@ export function hitTest(mark: Mark, p: Point, tolerance: number): boolean {
   const a = points[0], b = points[points.length - 1]!
   if (!a) return false
   const margin = Math.max(0, tolerance), reach = size / 2 + margin
+  const box = bounds(mark)
+  if (p.x < box.x - margin || p.x > box.x + box.w + margin ||
+      p.y < box.y - margin || p.y > box.y + box.h + margin) return false
+  if (kind === 'text' || kind === 'redact' || kind === 'highlight') return true
   if (kind === 'number') return Math.hypot(p.x - a.x, p.y - a.y) <= size * 3.4 + margin
   if (kind === 'pen') {
     let prev = a
     for (const next of points) {
-      if (segmentDistance(p, prev, next) <= reach) return true
+      if (nearSegment(p,prev,next,reach)) return true
       prev = next
     }
     return false
@@ -133,11 +154,10 @@ export function hitTest(mark: Mark, p: Point, tolerance: number): boolean {
     const shape = arrowPoints(a, b, size)
     return hitsPolygon(p, shape, shape.length === 1 ? reach : size * 0.05 + margin)
   }
-  const { x, y, w, h } = kind === 'text' ? textBox(mark, a) : frame(mark)
+  const { x, y, w, h } = frame(mark)
   const rx = w / 2, ry = h / 2
   const dx = Math.abs(p.x - x - rx), dy = Math.abs(p.y - y - ry)
-  if (kind !== 'rect' && kind !== 'ellipse') return dx <= rx + margin && dy <= ry + margin
-  if (!w || !h) return segmentDistance(p, a, b) <= reach
+  if (!w || !h) return nearSegment(p,a,b,reach)
   if (kind === 'ellipse') {
     const distance = (offset: number) => Math.hypot(dx / (rx + offset), dy / (ry + offset))
     return distance(reach) <= 1 && (rx <= reach || ry <= reach || distance(-reach) >= 1)
@@ -154,11 +174,40 @@ export function translate(mark: Mark, dx: number, dy: number): Mark {
   return { ...mark, points: mark.points.map(p => ({ x: p.x + dx, y: p.y + dy })) }
 }
 
+function markPath(mark: Mark): Path2D {
+  const cached = paths.get(mark)
+  if (cached) return cached
+  const {kind, points, size} = mark
+  const a = points[0]!, b = points[points.length-1]!
+  const path = new Path2D()
+  if (kind === 'number') {
+    path.arc(a.x,a.y,size * 3.4,0,Math.PI * 2)
+  } else if (kind === 'pen') {
+    path.moveTo(a.x,a.y)
+    for (let i=1; i<points.length; i++) path.lineTo(points[i]!.x,points[i]!.y)
+  } else if (kind === 'arrow') {
+    const shape = arrowPoints(a,b,size)
+    path.moveTo(b.x,b.y)
+    for (let i=1; i<shape.length; i++) path.lineTo(shape[i]!.x,shape[i]!.y)
+    path.closePath()
+  } else {
+    const {x,y,w,h} = frame(mark)
+    if (!w || !h) {
+      path.moveTo(a.x,a.y)
+      path.lineTo(b.x,b.y)
+    } else if (kind === 'rect') {
+      path.roundRect(x,y,w,h,Math.min(w/2,h/2,size * 1.5))
+    } else {
+      path.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI * 2)
+    }
+  }
+  paths.set(mark,path)
+  return path
+}
+
 function drawNumber(ctx: CanvasRenderingContext2D, mark: Mark, p: Point) {
   const radius = mark.size * 3.4
-  const circle = new Path2D()
-  circle.arc(p.x, p.y, radius, 0, Math.PI * 2)
-  ctx.fill(circle)
+  ctx.fill(markPath(mark))
   // Canvas normalizes opaque sRGB colors to #rrggbb.
   const hex = String(ctx.fillStyle)
   const channel = (i: number) => {
@@ -171,9 +220,11 @@ function drawNumber(ctx: CanvasRenderingContext2D, mark: Mark, p: Point) {
   ctx.textBaseline = 'alphabetic'
   const label = mark.text || '1'
   ctx.font = font(radius * 1.15)
-  const scale = Math.min(1, (radius * 1.65) / ctx.measureText(label).width)
-  ctx.font = font(radius * 1.15 * scale)
-  const m = ctx.measureText(label)
+  let m = ctx.measureText(label)
+  if (m.width > radius * 1.65) {
+    ctx.font = font(radius * 1.15 * (radius * 1.65 / m.width))
+    m = ctx.measureText(label)
+  }
   ctx.fillText(label, p.x, p.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
 }
 
@@ -208,32 +259,18 @@ export function drawMark(ctx: CanvasRenderingContext2D, mark: Mark): void {
     ctx.lineWidth = size
     ctx.setLineDash([])
     ctx.lineJoin = ctx.lineCap = 'round'
-    const path = new Path2D()
-    if (kind === 'pen') {
-      path.moveTo(a.x, a.y)
-      for (const p of points) path.lineTo(p.x, p.y)
-    } else if (kind === 'arrow') {
-      const shape = arrowPoints(a, b, size)
-      if (shape.length === 1) {
-        path.arc(a.x, a.y, size / 2, 0, Math.PI * 2)
-        ctx.fill(path)
-        return
-      }
-      path.moveTo(b.x, b.y)
-      for (const p of shape) path.lineTo(p.x, p.y)
-      path.closePath()
+    // A one-sample tap has no segment to stroke. Paint its round cap explicitly.
+    if ((kind === 'pen' && bounds(mark).w === size && bounds(mark).h === size) ||
+        (kind === 'arrow' && a.x === b.x && a.y === b.y)) {
+      const dot = new Path2D()
+      dot.arc(a.x,a.y,size/2,0,Math.PI*2)
+      ctx.fill(dot)
+      return
+    }
+    const path = markPath(mark)
+    if (kind === 'arrow') {
       ctx.fill(path)
       ctx.lineWidth = size * 0.1
-    } else {
-      const { x, y, w, h } = frame(mark)
-      if (!w || !h) {
-        path.moveTo(a.x, a.y)
-        path.lineTo(b.x, b.y)
-      } else if (kind === 'rect') {
-        path.roundRect(x, y, w, h, Math.min(w / 2, h / 2, size * 1.5))
-      } else {
-        path.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2)
-      }
     }
     ctx.stroke(path)
   } finally {

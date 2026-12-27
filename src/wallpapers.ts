@@ -21,11 +21,22 @@ const collection: Wallpaper[] = [
 
 export const wallpapers: string[] = collection.map(([name]) => name)
 
+// Artwork uses a fixed set of paths at every zoom and output size.
+const paths = new Map<string, Path2D>()
+function pathFor(data: string) {
+  let shape = paths.get(data)
+  if (!shape) {
+    shape = new Path2D(data)
+    paths.set(data, shape)
+  }
+  return shape
+}
+
 function layer(ctx: Surface, colors: Colors, x: number, y: number, x2: number, y2: number, path?: string) {
   const gradient = ctx.createLinearGradient(x, y, x2, y2)
   colors.forEach((value, i) => gradient.addColorStop(i / (colors.length - 1), value))
   ctx.fillStyle = gradient
-  if (path) ctx.fill(new Path2D(path))
+  if (path) ctx.fill(pathFor(path))
   else ctx.fillRect(0, 0, artboard, artboard)
 }
 
@@ -155,7 +166,7 @@ function hills([light, bright, mid, shade, accent]: Palette, flip = false) {
 }
 
 // Keep the grain independent of the artwork scale and reuse a tiny seeded tile.
-let grain: HTMLCanvasElement | undefined
+let grain: CanvasPattern | null = null
 function texture(ctx: Surface, width: number, height: number) {
   if (width < 96 || height < 96 || typeof document === 'undefined') return
   if (!grain) {
@@ -171,12 +182,11 @@ function texture(ctx: Surface, width: number, height: number) {
       pixels.data[i + 3] = 255
     }
     g.putImageData(pixels, 0, 0)
-    grain = tile
+    grain = ctx.createPattern(tile, 'repeat')
+    if (!grain) return
   }
-  const pattern = ctx.createPattern(grain, 'repeat')
-  if (!pattern) return
   ctx.globalAlpha *= .04
-  ctx.fillStyle = pattern
+  ctx.fillStyle = grain
   ctx.fillRect(0, 0, width, height)
 }
 
@@ -185,7 +195,7 @@ export function drawWallpaper(ctx: Surface, index: number, width: number, height
   if (width <= 0 || height <= 0) return
   ctx.save()
   ctx.scale(width / artboard, height / artboard)
-  ctx.clip(new Path2D('M0 0 H1000 V1000 H0 Z'))
+  ctx.clip(pathFor('M0 0 H1000 V1000 H0 Z'))
   const [, paint] = collection[index] ?? collection[0]
   paint(ctx)
   ctx.restore()

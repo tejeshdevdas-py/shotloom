@@ -22,6 +22,7 @@
     <div class="divider"></div>
     <label class="filename"><input id="title" value="Dolomites" aria-label="File name" maxlength="80" spellcheck="false"><i data-i="pencil"></i></label>
     <div class="spacer"></div>
+    <button id="theme" class="icon" aria-label="Dark mode" aria-pressed="false" data-tip="Dark mode"><i data-i="moon"></i></button>
     <div class="history">
       <button id="undo" data-tip="Undo · Ctrl Z" aria-label="Undo" disabled><i data-i="undo"></i></button>
       <button id="redo" data-tip="Redo · Ctrl Shift Z" aria-label="Redo" disabled><i data-i="redo"></i></button>
@@ -43,17 +44,23 @@
         </div>
       </div>
       <div id="tools" class="floating" role="toolbar" aria-label="Editing tools"></div>
-      <div id="options" class="floating" hidden>
+      <div id="options" class="floating" role="group" aria-label="Annotation settings" hidden>
         <span id="tool-name"></span>
         <label id="ink-wrap" class="picker" title="Ink color"><input type="color" id="ink" aria-label="Ink color" value="#ff542e"></label>
         <input type="range" id="weight" min="1" max="18" value="6" aria-label="Stroke width">
         <button id="edit-text" data-tip="Edit text" aria-label="Edit text"><i data-i="type"></i></button>
+        <button id="duplicate" data-tip="Duplicate · Ctrl D" aria-label="Duplicate annotation"><i data-i="duplicate"></i></button>
+        <button id="back" data-tip="Send to back · Shift [" aria-label="Send to back"><i data-i="back"></i></button>
+        <button id="front" data-tip="Bring to front · Shift ]" aria-label="Bring to front"><i data-i="front"></i></button>
         <button id="delete" data-tip="Delete · Del" aria-label="Delete annotation"><i data-i="trash"></i></button>
         <button id="uncrop">Restore full image</button>
         <button id="done" aria-label="Done" data-tip="Done · Esc"><i data-i="check"></i></button>
       </div>
       <div class="bottom">
-        <button class="floating help" id="help" aria-label="Keyboard shortcuts and help" data-tip="Shortcuts · ?"><i data-i="keyboard"></i></button>
+        <div class="utilities">
+          <button class="floating help" id="help" aria-label="Keyboard shortcuts and help" data-tip="Shortcuts · ?"><i data-i="keyboard"></i></button>
+          <button class="floating help" id="focus-mode" aria-label="Hide settings" aria-pressed="false" data-tip="Hide settings · F"><i data-i="panel"></i></button>
+        </div>
         <div class="floating zoom">
           <button id="minus" data-tip="Zoom out · −" aria-label="Zoom out"><i data-i="minus"></i></button>
           <button id="zoom" data-tip="Actual size · 1" aria-label="Actual size">100%</button>
@@ -73,17 +80,21 @@
         </div>
         <div id="gradients" class="swatches"></div>
         <div id="solid" hidden>
-          <div class="row"><label for="color">Custom color</label><input id="color" type="color" aria-label="Background color"></div>
+          <div class="row"><label for="color">Custom color</label><input id="hex" type="text" maxlength="7" spellcheck="false" aria-label="Hex color"><input id="color" type="color" aria-label="Background color"></div>
           <div class="swatches" id="colors"></div>
         </div>
         <button class="btn" id="choose-photo" hidden><i data-i="open"></i>Choose background</button>
       </section>
       <section>
-        <div class="row heading"><h2><i data-i="canvas"></i>Canvas</h2><button id="reset" data-tip="Reset appearance" aria-label="Reset appearance"><i data-i="reset"></i></button></div>
+        <div class="row heading"><h2><i data-i="canvas"></i>Canvas</h2><div class="actions">
+          <button id="plain" data-tip="Remove framing" aria-label="Remove framing"><i data-i="plain"></i></button>
+          <button id="reset" data-tip="Reset appearance" aria-label="Reset appearance"><i data-i="reset"></i></button>
+        </div></div>
         <label class="row" for="ratio">Aspect ratio
           <span class="select"><i data-i="ratio"></i><select id="ratio">
             <option value="0">Auto</option><option value="1">1 : 1</option><option value="1.7777777777777777">16 : 9</option>
             <option value="1.3333333333333333">4 : 3</option><option value="1.5">3 : 2</option><option value=".8">4 : 5</option><option value=".5625">9 : 16</option>
+            <option value="1.6">16 : 10</option><option value="2">2 : 1</option><option value="0.75">3 : 4</option>
           </select><i data-i="down"></i></span>
         </label>
         <div id="sliders"></div>
@@ -99,6 +110,10 @@
           <label class="url"><i data-i="link"></i><input id="address" maxlength="100" aria-label="Address bar text" placeholder="Address bar text" spellcheck="false"></label>
         </div>
       </section>
+      <section id="styles-section">
+        <div class="row heading"><h2><i data-i="bookmark"></i>Saved styles</h2><button id="save-style" aria-label="Save style" data-tip="Save current style"><i data-i="plus"></i></button></div>
+        <div id="styles"></div>
+      </section>
     </aside>
   </main>
 
@@ -109,8 +124,18 @@
       <label class="field">Format<select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
       <label class="field">Scale<select id="scale"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
     </div>
-    <p id="export-size"></p>
-    <button id="download" class="btn primary"><i data-i="download"></i>Download</button>
+    <label id="quality-wrap" class="field" hidden>
+      <span class="row">Quality<output id="quality-value" for="quality">95%</output></span>
+      <input type="range" id="quality" min="1" max="100" value="95" aria-label="Quality">
+    </label>
+    <div class="row export-summary"><p id="export-size"></p><output id="file-size" aria-live="polite"></output></div>
+    <button id="download" class="btn primary"><i data-i="download"></i><span id="download-label">Download</span></button>
+  </dialog>
+  <dialog id="style-dialog" aria-labelledby="style-heading">
+    <div class="row heading"><h2 id="style-heading">Save style</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
+    <label class="field">Style name<input id="style-name" type="text" maxlength="40" autocomplete="off" placeholder="Product launch"></label>
+    <p>Save the frame, background and canvas settings in this browser. Images and address text stay out of saved styles.</p>
+    <button id="save-style-confirm" class="btn primary">Save style</button>
   </dialog>
   <dialog id="text-dialog" aria-labelledby="text-heading">
     <div class="row heading"><h2 id="text-heading">Text annotation</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
@@ -119,7 +144,7 @@
   </dialog>
   <dialog id="help-dialog" aria-labelledby="help-heading">
     <div class="row heading"><h2 id="help-heading">Using Shotloom</h2><button data-close aria-label="Close"><i data-i="x"></i></button></div>
-    <p>Drop, paste, or open a screenshot. Drag on the image to draw or crop. Click to add text or a number. Select a mark to move, restyle, or delete it.</p>
+    <p>Drop, paste, or open a screenshot. Drag to draw or crop. Select a mark to move it or drag its handles to resize it. Double-click text or a number to edit it.</p>
     <dl id="shortcuts"></dl>
     <p>Images stay in this tab. Undo can restore a recent image. Export before closing to keep your edits.</p>
   </dialog>

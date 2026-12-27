@@ -6,19 +6,35 @@ Frame, annotate, and redact screenshots in a single offline HTML file.
 
 ![Shotloom showing the Dolomites sample with a browser frame and an apricot background](docs/editor.png)
 
+**New in 1.1** · Resize annotations, save reusable styles, zoom with a pinch, and see an encoded file size before downloading. [See the performance measurements](bench/README.md).
+
 ## Make your first image
 
 1. Download the HTML file and open it in a recent desktop browser. Chrome is the browser used in the test suite. You can try every tool on the included example.
 2. Open a file, drop it on the editor, or paste a screenshot from your clipboard.
 3. Choose a background. Adjust padding, corner radius, shadow, aspect ratio, and the optional browser frame.
-4. Drag on the screenshot to crop, draw, highlight, or cover sensitive details. Click to place text or a numbered marker. Select a mark to move, restyle, or delete it.
-5. Choose **Copy** for a 1× PNG or **Export** for PNG, JPEG, or WebP at 0.5×, 1×, 2×, or 3×. The export dialog shows the final pixel dimensions.
+4. Drag on the screenshot to crop, draw, highlight, or cover sensitive details. Click to place text or a numbered marker. Select a mark to drag its handles, change its color, duplicate it or move it between layers.
+5. Choose **Copy** for a 1× PNG or **Export** for PNG, JPEG, or WebP at 0.5×, 1×, 2×, or 3×. Adjust the JPEG or WebP quality and check the file size. Download reuses the bytes already encoded for those settings.
 
-To keep the screenshot's original dimensions, choose Auto, set padding and corner radius to zero, and turn off the frame. Use a transparent background and zero shadow to preserve transparency.
+## Work faster
+
+- **Save a look.** Choose **+** beside Saved styles. Padding and corner radius scale with each screenshot. Applying a style takes one undo step. A custom background photo cannot be saved in a style.
+- **Remove framing.** The eraser beside Canvas clears the frame, background, shadow and padding while preserving the crop and annotations. Undo restores the previous appearance.
+- **Use the whole screen.** Press F to hide the settings or bring them back. Wheel zoom follows the pointer. To pinch on a touch screen, start in Select or Pan.
+- **Fine-tune a mark.** Hold Shift while drawing to constrain angles or draw a square or circle. Hold Shift while dragging a corner to preserve proportions. Double-click a text label or number to edit it.
+- **Match a brand color.** Enter a three- or six-digit hex value under Solid. Double-click a slider to restore that image's default value.
+
+<details>
+<summary>Dark mode and annotation handles</summary>
+
+![Dark Shotloom workspace with a numbered mark selected and its handles visible](docs/dark.png)
+
+</details>
 
 ## Privacy and limits
 
-- All editing runs in your browser. The app embeds its assets and makes no network requests. There is no account, upload service, telemetry, or saved project on disk. **Export before closing or reloading.** Undo can recover recent edits and imports while the tab stays open.
+- All editing runs in your browser. The app embeds its assets and makes no network requests. **Export before closing or reloading.** Undo can recover recent edits and imports while the tab stays open.
+- Your theme and any styles you explicitly save are kept in browser storage when available. Saved settings exclude screenshots, photo backgrounds, annotations, filenames and address text. If storage is unavailable, the settings last only for this tab. The browser may keep separate storage for different local file paths.
 - Use **Redact** for private content. Cover the full area, including a margin around text. The export pipeline removes cropped pixels and paints opaque redactions at source resolution before resizing and casting shadows. Highlight is translucent. Check the exported image and file name before sharing.
 - Open PNG, JPEG, WebP, GIF, AVIF, or BMP files supported by your browser. Animated images become stills. JPEG exports have a white matte. WebP encoding and clipboard access depend on browser support and permissions.
 - Imports and exports are limited to 32 million pixels and 16,384 pixels per side. Device memory can impose lower limits. Undo holds up to 75 edits and prunes old images when the retained bitmaps exceed 64 million pixels.
@@ -38,6 +54,9 @@ Use Command in place of Ctrl on a Mac. Press `?` for help.
 | Number, redact | N, B |
 | Zoom, fit, actual size | + / −, 0, 1 |
 | Move a selected mark | Arrow keys, Shift for 10 pixels |
+| Duplicate, edit a label | Ctrl+D, Enter |
+| Lower or raise a layer | [ or ], Shift for back or front |
+| Hide or show settings | F |
 | Remove a mark, cancel a gesture | Delete, Esc |
 
 ## Develop
@@ -59,12 +78,13 @@ Open [the local editor](http://127.0.0.1:4173/) and reload after edits. Run `npm
 npm run check
 ```
 
-This runs strict type checking, Node tests, the production build, and Playwright checks against the standalone file. Install Google Chrome or set `CHROME_PATH` to a Chromium executable. Browser checks cover mouse and touch interaction, editing, import, download, and prevention of network requests. The redaction suite changes pixels under a mask or outside a crop and compares the entire decoded PNG across all export scales. It mocks clipboard writes.
+This runs strict type checking, Node tests, the production build, Playwright checks, and preview comparisons. Install Google Chrome or set `CHROME_PATH` to a Chromium executable. Browser checks cover gestures, storage, import, download, cancellation and prevention of network requests. The redaction suite changes pixels under a mask or outside a crop and compares the entire decoded PNG across all export scales. It mocks clipboard writes.
 
 ### Where to contribute
 
 - [model.ts](src/model.ts) tracks document layout and history. [editor.ts](src/editor.ts) translates gestures into edits.
 - [marks.ts](src/marks.ts), [render.ts](src/render.ts), and [wallpapers.ts](src/wallpapers.ts) draw the composition.
+- [preview.ts](src/preview.ts) redraws changed regions. [geometry.ts](src/geometry.ts) defines selection handles and constrained motion.
 - [files.ts](src/files.ts) handles decoding and export. Keep the redaction regression tests passing when changing this pipeline.
 
 Small, focused pull requests are welcome. Include a regression test for behavior changes. Use synthetic screenshots in bug reports and test fixtures.
